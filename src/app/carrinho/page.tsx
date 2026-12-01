@@ -62,6 +62,7 @@ export default function CarrinhoPage() {
         <span className="glow-text text-3xl font-bold">{formatBRL(total)}</span>
       </div>
       <div className="mt-8 flex flex-wrap gap-4">
+        <Link href="/" className="ghost-btn">Continuar comprando</Link>
         <Link href="/checkout" className="neon-btn">Finalizar compra</Link>
         <WhatsAppButton message={message} label="Pedir pelo WhatsApp" />
       </div>
