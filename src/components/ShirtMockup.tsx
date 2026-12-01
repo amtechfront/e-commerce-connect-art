@@ -30,7 +30,7 @@ function ShirtSide({
   const stampSvg = getStampSvg(stampId);
   const color = SHIRT_COLORS[shirtColor] ?? SHIRT_COLORS.preta;
   const fill = color.hex;
-  const stampSize = size === "small" ? 44 : size === "large" ? 64 : 52;
+  const stampSize = size === "small" ? 56 : size === "large" ? 82 : 68;
   const isDark = fill === "#0b0b12" || fill === "#6b7280";
   const stampColor = isDark ? "#ffffff" : "#000000";
   const borderColor = color.border;
@@ -47,7 +47,7 @@ function ShirtSide({
 
   return (
     <div
-      className="relative w-48 h-56 flex items-center justify-center overflow-hidden rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.4)]"
+      className="relative w-72 h-80 flex items-center justify-center overflow-hidden rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.4)]"
       style={{ backgroundColor: fill }}
     >
       {/* Corpo da camisa — mesmo SVG da pagina inicial */}
