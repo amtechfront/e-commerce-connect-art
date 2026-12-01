@@ -47,15 +47,15 @@ function ShirtSide({
 
   return (
     <div
-      className="relative w-72 h-80 flex items-center justify-center overflow-hidden rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.4)]"
-      style={{ backgroundColor: fill }}
+      className="relative w-80 h-92 flex items-center justify-center overflow-hidden rounded-xl shadow-[0_0_30px_rgba(0,0,0,0.5)]"
+      style={{ backgroundColor: "rgba(138, 77, 255, 0.05)", border: "1px solid rgba(77, 243, 255, 0.2)" }}
     >
       {/* Corpo da camisa — mesmo SVG da pagina inicial */}
       <svg
         viewBox="0 0 200 220"
         className="w-full h-full"
         preserveAspectRatio="xMidYMid meet"
-        style={{ display: "block", filter: "drop-shadow(0 0 10px rgba(0,0,0,0.3))" }}
+        style={{ display: "block", filter: "drop-shadow(0 0 12px rgba(0,0,0,0.4))" }}
       >
         <path d={TEE} fill={fill} stroke={borderColor} strokeWidth="2" />
         {/* Linha da gola (mesmo estilo da pagina inicial) */}
