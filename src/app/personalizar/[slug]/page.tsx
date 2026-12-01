@@ -42,7 +42,6 @@ export default function PersonalizarPage() {
   const [stampId, setStampId] = useState<string>("");
   const [shirtColor, setShirtColor] = useState<ShirtColor>("preta");
   const [position, setPosition] = useState<StampPosition>("frente");
-  const [notes, setNotes] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -82,7 +81,6 @@ export default function PersonalizarPage() {
         stampImage: stamp.image,
         shirtColor,
         position,
-        ...(notes ? { notes } : {}),
       }
     : null;
 
@@ -107,7 +105,7 @@ export default function PersonalizarPage() {
     const shirtColorLabel = SHIRT_COLORS[shirtColor].label;
     const positionLabel = POSITION_LABELS[position];
     const stampName = stamp?.name ?? "—";
-    const msg = `Olá! Quero personalizar a ${product.name}:\nEstampa: ${stampName}\nCor da camiseta: ${shirtColorLabel}\nPosição: ${positionLabel}\nTamanho: ${chosenSize}\n${notes ? `Obs.: ${notes}\n` : ""}Preço: ${formatBRL(totalPrice)}`;
+    const msg = `Olá! Quero personalizar a ${product.name}:\nEstampa: ${stampName}\nCor da camiseta: ${shirtColorLabel}\nPosição: ${positionLabel}\nTamanho: ${chosenSize}\nPreço: ${formatBRL(totalPrice)}`;
     const WHATSAPP_PHONE = "5511999999999";
     const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
     window.open(url, "_blank");
@@ -117,7 +115,7 @@ export default function PersonalizarPage() {
   const positionLabel = POSITION_LABELS[position];
   const stampName = stamp?.name ?? "—";
 
-  const whatsappMessage = `Olá! Quero personalizar a ${product.name}:\nEstampa: ${stampName}\nCor da camiseta: ${shirtColorLabel}\nPosição: ${positionLabel}\nTamanho: ${chosenSize ?? "—"}\n${notes ? `Obs.: ${notes}\n` : ""}Preço: ${formatBRL(totalPrice)}`;
+  const whatsappMessage = `Olá! Quero personalizar a ${product.name}:\nEstampa: ${stampName}\nCor da camiseta: ${shirtColorLabel}\nPosição: ${positionLabel}\nTamanho: ${chosenSize ?? "—"}\nPreço: ${formatBRL(totalPrice)}`;
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10 md:py-16">
@@ -180,7 +178,7 @@ export default function PersonalizarPage() {
           </div>
         </div>
 
-        {/* DIREITA — ESTAMPAS + POSIÇÃO + OBSERVAÇÕES */}
+        {/* DIREITA — ESTAMPAS + POSIÇÃO + OBSERVAÇÕES + BOTÕES */}
         <div className="hud p-8 rounded-2xl shadow-[0_0_30px_rgba(77,243,255,0.2)] flex flex-col gap-8">
           {/* Estampas */}
           <div className="w-full">
@@ -236,7 +234,7 @@ export default function PersonalizarPage() {
                   className={`flex-1 py-3 rounded-lg border transition-all duration-300 text-xs font-semibold ${
                     position === pos
                       ? "border-[#ff4de0] text-[#ff4de0] shadow-[0_0_15px_rgba(255,77,224,0.4)]"
-                    : "border-neon/30 text-muted hover:border-neon/60"
+                      : "border-neon/30 text-muted hover:border-neon/60"
                   }`}
                 >
                   {POSITION_LABELS[pos]}
@@ -245,39 +243,25 @@ export default function PersonalizarPage() {
             </div>
           </div>
 
-          {/* Observações */}
-          <div className="w-full">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#b98cff]"></span>
-              <h3 className="text-lg font-bold">Observações para o Artesão</h3>
+          {/* Botões de ação - mesmo tamanho */}
+          <div className="w-full mt-auto">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={handleOpenConfirm}
+                disabled={!canAdd}
+                className="flex-1 neon-btn py-4 px-8 flex items-center justify-center gap-2 font-bold text-sm uppercase tracking-wider"
+              >
+                {feedback || (canAdd ? "Confirmar Personalização" : "Escolha estampa, cor e tamanho")}
+              </button>
+              <WhatsAppButton
+                message={whatsappMessage}
+                label="Falar com o Artesão"
+                className="flex-1 ghost-btn py-4 px-8 text-sm uppercase tracking-wider"
+              />
             </div>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value.slice(0, 300))}
-              placeholder="Ex.: quero o tom de roxo mais escuro, alinhar a estampa 2cm abaixo da gola..."
-              className="w-full min-h-[100px] p-3 rounded border border-neon/30 bg-black/40 text-text text-sm resize-none focus:ring-2 focus:ring-neon outline-none"
-              maxLength={300}
-            />
-            <p className="mt-2 text-xs text-muted text-right">{notes.length}/300</p>
           </div>
         </div>
-      </div>
-
-      {/* BOTÕES DE AÇÃO */}
-      <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-        <button
-          type="button"
-          onClick={handleOpenConfirm}
-          disabled={!canAdd}
-          className="w-full sm:w-auto neon-btn py-4 px-8 flex items-center justify-center gap-2 font-bold text-sm uppercase tracking-wider"
-        >
-          {feedback || (canAdd ? "Confirmar Personalização" : "Escolha estampa, cor e tamanho")}
-        </button>
-        <WhatsAppButton
-          message={whatsappMessage}
-          label="Falar com o Artesão"
-          className="w-full sm:w-auto ghost-btn py-4 px-8 text-sm uppercase tracking-wider"
-        />
       </div>
 
       {/* MODAL DE CONFIRMAÇÃO */}
