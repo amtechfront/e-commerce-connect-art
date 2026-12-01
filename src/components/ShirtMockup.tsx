@@ -32,7 +32,6 @@ export function ShirtMockup({
   const stampSvg = getStampSvg(stampId);
   const color = SHIRT_COLORS[shirtColor] ?? SHIRT_COLORS.preta;
   const fill = color.hex;
-  const scale = size === "small" ? 0.7 : size === "large" ? 1.1 : 1;
   const isDark = fill === "#0b0b12" || fill === "#6b7280";
   const stampColor = isDark ? "#ffffff" : "#000000";
 
@@ -45,6 +44,9 @@ export function ShirtMockup({
       style={{ filter: "drop-shadow(0 0 6px currentColor)" }}
     />
   ) : null;
+
+  // Tamanho da estampa proporcional à camisa (aprox. 35% da largura do peito)
+  const stampSize = size === "small" ? 50 : size === "large" ? 70 : 58;
 
   const renderSide = () => (
     <div
@@ -64,10 +66,13 @@ export function ShirtMockup({
 
       {stampContent && (
         <div
-          className="absolute inset-0 flex items-center justify-center opacity-95 transition-opacity duration-300 pointer-events-none"
+          className="absolute flex items-center justify-center opacity-95 transition-opacity duration-300 pointer-events-none"
           style={{
-            width: 40 * scale,
-            height: 40 * scale,
+            width: stampSize,
+            height: stampSize,
+            top: "30%", // região do peito, não centro geometrico da camisa
+            left: "50%",
+            transform: "translateX(-50%)",
           }}
         >
           <div
