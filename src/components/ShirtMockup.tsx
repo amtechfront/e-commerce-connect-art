@@ -3,11 +3,15 @@
 import type { StampPosition } from "@/types";
 import { getStampSvg } from "@/components/stamp-svgs";
 
-const SHIRT_COLORS: Record<string, string> = {
-  preta: "#0b0b12",
-  branca: "#f4f4f8",
-  cinza: "#6b7280",
-  "off-white": "#e8e0d0",
+// Caminho do SVG da camisa (arquivo 295242.svg na raiz do projeto)
+const SHIRT_PATH =
+  "M3300 9506 c-35 -9 -2950 -1550 -3127 -1653 -55 -32 -120 -103 -146 -161 -30 -66 -30 -179 1 -246 39 -87 1065 -1716 1107 -1758 22 -23 69 -55 105 -72 58 -27 75 -31 155 -31 55 0 104 6 125 14 19 8 381 198 803 423 422 224 770 408 773 408 2 0 4 -1384 4 -3075 l0 -3074 21 -55 c39 -106 142 -191 259 -216 41 -8 808 -10 3045 -8 l2990 3 50 23 c104 48 165 109 203 204 16 40 17 238 22 3124 l5 3081 760 -405 c418 -223 789 -416 825 -428 139 -50 291 -15 392 90 37 39 1065 1676 1100 1752 31 67 31 180 1 246 -26 58 -91 129 -146 161 -192 111 -3075 1635 -3120 1649 -55 17 -116 18 -977 18 l-918 0 -11 -33 c-40 -121 -309 -220 -742 -274 -110 -13 -217 -18 -459 -18 -242 0 -349 5 -459 18 -438 54 -701 151 -742 274 l-11 33 -921 -1 c-695 0 -933 -3 -967 -13z";
+
+const SHIRT_COLORS: Record<string, { label: string; hex: string }> = {
+  preta: { label: "Preta", hex: "#0b0b12" },
+  branca: { label: "Branca", hex: "#f4f4f8" },
+  cinza: { label: "Cinza", hex: "#6b7280" },
+  "off-white": { label: "Off-white", hex: "#e8e0d0" },
 };
 
 interface ShirtMockupProps {
@@ -26,8 +30,11 @@ export function ShirtMockup({
   size = "medium",
 }: ShirtMockupProps) {
   const stampSvg = getStampSvg(stampId);
-  const fill = SHIRT_COLORS[shirtColor] ?? "#0b0b12";
+  const color = SHIRT_COLORS[shirtColor] ?? SHIRT_COLORS.preta;
+  const fill = color.hex;
   const scale = size === "small" ? 0.7 : size === "large" ? 1.1 : 1;
+  const isDark = fill === "#0b0b12" || fill === "#6b7280";
+  const stampColor = isDark ? "#ffffff" : "#000000";
 
   const stampContent = stampSvg ? (
     <svg
@@ -44,9 +51,20 @@ export function ShirtMockup({
       className="relative w-48 h-56 flex items-center justify-center overflow-hidden rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.4)]"
       style={{ backgroundColor: fill }}
     >
+      {/* SVG da camisa com cor aplicada */}
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 1280 952"
+        preserveAspectRatio="xMidYMid meet"
+        style={{ display: "block" }}
+      >
+        <path d={SHIRT_PATH} fill={fill} />
+      </svg>
+
       {stampContent && (
         <div
-          className="absolute inset-0 flex items-center justify-center opacity-95 transition-opacity duration-300"
+          className="absolute inset-0 flex items-center justify-center opacity-95 transition-opacity duration-300 pointer-events-none"
           style={{
             width: 40 * scale,
             height: 40 * scale,
@@ -54,9 +72,7 @@ export function ShirtMockup({
         >
           <div
             className="flex items-center justify-center"
-            style={{
-              color: fill === "#0b0b12" || fill === "#6b7280" ? "#ffffff" : "#000000",
-            }}
+            style={{ color: stampColor }}
           >
             {stampContent}
           </div>
