@@ -1,6 +1,5 @@
 "use client";
 
-import type { StampPosition } from "@/types";
 import { getStampSvg } from "@/components/stamp-svgs";
 
 // Mesmo caminho SVG da camisa usado na pagina inicial (Shirt.tsx)
@@ -93,7 +92,6 @@ interface ShirtMockupProps {
   shirtColor: string;
   stampId: string;
   stampName: string;
-  position: StampPosition;
   size?: "small" | "medium" | "large";
 }
 
@@ -101,34 +99,16 @@ export function ShirtMockup({
   shirtColor,
   stampId,
   stampName,
-  position,
   size = "medium",
 }: ShirtMockupProps) {
   return (
     <div className="flex flex-col items-center gap-4 transition-all duration-300">
-      {position === "frente-e-costas" ? (
-        <div className="flex gap-4">
-          <ShirtSide
-            shirtColor={shirtColor}
-            stampId={stampId}
-            stampName={stampName}
-            size={size}
-          />
-          <ShirtSide
-            shirtColor={shirtColor}
-            stampId={stampId}
-            stampName={stampName}
-            size={size}
-          />
-        </div>
-      ) : (
-        <ShirtSide
-          shirtColor={shirtColor}
-          stampId={stampId}
-          stampName={stampName}
-          size={size}
-        />
-      )}
+      <ShirtSide
+        shirtColor={shirtColor}
+        stampId={stampId}
+        stampName={stampName}
+        size={size}
+      />
     </div>
   );
 }

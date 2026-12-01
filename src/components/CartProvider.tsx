@@ -46,9 +46,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const finalVariantId = customization
       ? `${product.id}-${customization.shirtColor}-${customization.position}-custom`
       : variant.id;
-    const finalPrice = customization && customization.position === "frente-e-costas"
-      ? product.price + 15
-      : product.price;
     setItems((prev) => {
       const existing = prev.find((i) => i.variantId === finalVariantId);
       if (existing) {
@@ -63,7 +60,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           variantId: finalVariantId,
           name: product.name,
           size: variant.size,
-          price: finalPrice,
+          price: product.price,
           quantity: 1,
           stock: variant.stock,
           ...(customization ? { customization } : {}),

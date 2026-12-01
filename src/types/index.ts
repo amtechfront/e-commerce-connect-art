@@ -1,7 +1,7 @@
 export type Size = "P" | "M" | "G" | "GG";
 export type ArtKey = "head" | "planet" | "eye" | "signal" | "bloom";
 
-export type StampPosition = "frente" | "costas" | "frente-e-costas";
+export type StampPosition = "frente" | "costas";
 export type ShirtColor = "preta" | "branca" | "cinza" | "off-white";
 
 export interface Stamp {

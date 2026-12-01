@@ -67,9 +67,6 @@ export async function POST(req: Request) {
         unitPrice = product.price;
         if (customization && typeof customization === "object") {
           const cust = customization as { position?: string; stampName?: string; shirtColor?: string };
-          if (cust.position === "frente-e-costas") {
-            unitPrice += 15;
-          }
           title = `${product.name} (${chosenSize}) — ${cust.stampName ?? "—"} / ${cust.shirtColor ?? "—"} / ${cust.position ?? "—"}`;
         } else {
           title = `${product.name} (${chosenSize})`;
