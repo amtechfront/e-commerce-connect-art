@@ -25,7 +25,6 @@ const POSITION_LABELS: Record<StampPosition, string> = {
   costas: "Costas",
 };
 
-const SIZES: Size[] = ["P", "M", "G", "GG"];
 const POSITIONS: StampPosition[] = ["frente", "costas"];
 
 export default function PersonalizarPage() {
@@ -43,14 +42,19 @@ export default function PersonalizarPage() {
   const [stampId, setStampId] = useState<string>("");
   const [shirtColor, setShirtColor] = useState<ShirtColor>("preta");
   const [position, setPosition] = useState<StampPosition>("frente");
-  const initialSize =
-    (sizeFromUrl as Size) ||
-    (product?.variants.find((v) => v.stock > 0)?.size as Size) ||
-    null;
-  const [size, setSize] = useState<Size | null>(initialSize);
   const [notes, setNotes] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+
+  // Se não tem tamanho na query, volta pro produto com aviso
+  if (!sizeFromUrl) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
+        <h1 className="glow-text text-2xl font-extrabold">Escolha um tamanho antes de personalizar.</h1>
+        <Link href={`/produto/${slug}`} className="neon-btn mt-8">Escolher tamanho</Link>
+      </div>
+    );
+  }
 
   // Early return depois de todos os hooks
   if (!product) {
@@ -66,8 +70,8 @@ export default function PersonalizarPage() {
   const basePrice = product.price;
   const totalPrice = basePrice;
 
-  const chosenSize = size;
-  const variant = chosenSize ? product.variants.find((v) => v.size === chosenSize) : undefined;
+  const chosenSize = sizeFromUrl as Size;
+  const variant = product.variants.find((v) => v.size === chosenSize);
 
   const canAdd = Boolean(stampId && shirtColor && position && chosenSize && variant);
 
@@ -170,35 +174,6 @@ export default function PersonalizarPage() {
                     style={{ backgroundColor: color.hex }}
                     aria-pressed={selected}
                   />
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Tamanho */}
-          <div className="w-full">
-            <p className="text-lg font-semibold mb-3">Tamanho</p>
-            <div className="flex gap-3 justify-center">
-              {SIZES.map((s) => {
-                const selected = chosenSize === s;
-                const variantSize = product.variants.find((v) => v.size === s);
-                const disabled = !variantSize || variantSize.stock === 0;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={disabled ? undefined : () => setSize(s)}
-                    disabled={disabled}
-                    className={`w-9 h-9 rounded-lg border transition-all duration-300 flex items-center justify-center text-xs font-bold ${
-                      selected
-                        ? "bg-[#ff4de0] text-[#021014] shadow-[0_0_15px_rgba(255,77,224,0.5)]"
-                        : disabled
-                        ? "border-neon/30 text-muted opacity-50 cursor-not-allowed"
-                        : "border-neon/40 text-muted hover:border-neon/60 hover:bg-neon/10"
-                    }`}
-                  >
-                    {s}
-                  </button>
                 );
               })}
             </div>
