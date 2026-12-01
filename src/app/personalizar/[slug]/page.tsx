@@ -19,6 +19,8 @@ const SHIRT_COLORS: Record<ShirtColor, { label: string; hex: string }> = {
   "off-white": { label: "Off-white", hex: "#e8e0d0" },
 };
 
+const POSITIONS: StampPosition[] = ["frente", "costas", "frente-e-costas"];
+
 const POSITION_LABELS: Record<StampPosition, string> = {
   frente: "Frente",
   costas: "Costas",
@@ -51,7 +53,7 @@ export default function PersonalizarPage() {
   const size = (sizeFromUrl as "P" | "M" | "G" | "GG") || undefined;
   const variant = product?.variants.find((v) => v.size === size);
 
-  // Se não encontrar produto, volta para home (o notFound já é tratado na página do produto)
+  // Se não encontrar produto, volta para home
   useEffect(() => {
     if (!product) {
       router.push("/");
@@ -95,6 +97,27 @@ export default function PersonalizarPage() {
   const positionLabel = POSITION_LABELS[position];
   const stampName = stamp?.name ?? "—";
 
+  // Classes condicionais para botões de cor
+  const colorBtnClasses = (key: string) => {
+    const selected = shirtColor === key;
+    return `w-12 h-12 rounded-full border transition-all duration-300 flex items-center justify-center ${
+      selected ? "ring-2 ring-[#ff4de0] ring-offset-2 ring-offset-black" : "border-neon/40 hover:border-neon"
+    }`;
+  };
+
+  // Classes condicionais para botões de posição
+  const positionBtnClasses = (pos: StampPosition) => {
+    const selected = position === pos;
+    return `flex-1 py-3 rounded-lg border transition-all duration-300 text-sm font-semibold ${
+      selected ? "border-[#ff4de0] text-[#ff4de0] shadow-[0_0_15px_rgba(255,77,224,0.4)]" : "border-neon/30 text-muted hover:border-neon/60"
+    }`;
+  };
+
+  // Classes para botões de estampa
+  const stampBtnClasses = (selected: boolean) => `flex flex-col items-center justify-center gap-2 p-3 rounded-lg border transition-all duration-300 ${
+    selected ? "border-2 border-[#ff4de0] shadow-[0_0_15px_rgba(255,77,224,0.5)]" : "border-neon/20 hover:border-neon/50"
+  } bg-black/30`;
+
   if (!product) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
@@ -122,8 +145,8 @@ export default function PersonalizarPage() {
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        {/* COLUNA ESQUERDA — PREVIEW */}
-        <div className="hud p-8 flex flex-col items-center gap-6 min-h-[500px]">
+        {/* COLUNA ESQUERDA — PREVIEW DA CAMISA + OPÇÕES */}
+        <div className="hud p-8 flex flex-col items-center gap-6 min-h-[600px]">
           <ShirtMockup
             shirtColor={shirtColor}
             stampId={stampId}
@@ -138,20 +161,71 @@ export default function PersonalizarPage() {
             <span>✦</span>
             <span>Feito à mão sob encomenda</span>
           </div>
+
+          {/* Cor da camiseta — abaixo da camisa */}
+          <div className="w-full">
+            <p className="text-lg font-semibold mb-3">Cor da camiseta</p>
+            <div className="flex gap-3 justify-center">
+              {Object.entries(SHIRT_COLORS).map(([key, color]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setShirtColor(key as ShirtColor)}
+                  className={colorBtnClasses(key)}
+                  style={{ backgroundColor: color.hex }}
+                  aria-pressed={shirtColor === key}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Posição da estampa — abaixo da cor */}
+          <div className="w-full">
+            <p className="text-lg font-semibold mb-3">Posição da estampa</p>
+            <div className="flex gap-3 justify-center">
+              {POSITIONS.map((pos) => (
+                <button
+                  key={pos}
+                  type="button"
+                  onClick={() => setPosition(pos)}
+                  className={positionBtnClasses(pos)}
+                >
+                  {POSITION_LABELS[pos]}
+                </button>
+              ))}
+            </div>
+            {position === "frente-e-costas" && (
+              <p className="mt-2 text-xs text-[#ff9bec] text-center">
+                Peça com estampa dupla — produção artesanal leva +2 dias úteis
+              </p>
+            )}
+          </div>
+
+          {/* Observações — abaixo da posição */}
+          <div className="w-full">
+            <label className="block text-lg font-semibold mb-2">Observações para o artesão</label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value.slice(0, 300))}
+              placeholder="Ex.: quero o tom de roxo mais escuro, alinhar a estampa 2cm abaixo da gola..."
+              className="w-full min-h-[80px] p-3 rounded border border-neon/30 bg-black/40 text-text text-sm resize-none focus:ring-2 focus:ring-neon outline-none"
+              maxLength={300}
+            />
+            <p className="mt-1 text-xs text-muted">{notes.length}/300</p>
+          </div>
         </div>
 
-        {/* COLUNA DIREITA — PERSONALIZAÇÃO */}
-        <div className="hud p-8 space-y-6">
-          <div>
+        {/* COLUNA DIREITA — SÓ ESTAMPAS */}
+        <div className="hud p-8 flex flex-col items-center gap-6 min-h-[600px]">
+          <div className="text-center">
             <h2 className="text-2xl font-extrabold">{product.name}</h2>
             <p className="text-neon font-bold">{formatBRL(basePrice)}</p>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted mt-1">
               Tamanho selecionado: <span className="text-neon font-bold">{sizeFromUrl.toUpperCase()}</span>
             </p>
           </div>
 
-          {/* Estampa */}
-          <div>
+          <div className="w-full">
             <p className="text-lg font-semibold mb-3">Escolha a estampa</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {stamps.map((s) => {
@@ -161,11 +235,7 @@ export default function PersonalizarPage() {
                     key={s.id}
                     type="button"
                     onClick={() => setStampId(s.id)}
-                    className={`flex flex-col items-center justify-center gap-2 p-3 rounded-lg border transition-all duration-300 ${
-                      selected
-                        ? "border-2 border-[#ff4de0] shadow-[0_0_15px_rgba(255,77,224,0.5)]"
-                        : "border-neon/20 hover:border-neon/50"
-                    } bg-black/30`}
+                    className={stampBtnClasses(selected)}
                   >
                     <div
                       className={`w-16 h-16 rounded-full mb-1 flex items-center justify-center ${s.gradient} shadow-[0_0_10px_rgba(138,77,255,0.4)]`}
@@ -185,74 +255,12 @@ export default function PersonalizarPage() {
               })}
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Cor da camiseta */}
-          <div>
-            <p className="text-lg font-semibold mb-3">Cor da camiseta</p>
-            <div className="flex gap-3">
-              {Object.entries(SHIRT_COLORS).map(([key, color]) => {
-                const selected = shirtColor === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setShirtColor(key as ShirtColor)}
-                    className={`w-12 h-12 rounded-full border transition-all duration-300 flex items-center justify-center ${
-                      selected
-                        ? "ring-2 ring-[#ff4de0] ring-offset-2 ring-offset-black"
-                        : "border-neon/40 hover:border-neon"
-                    }`}
-                    style={{ backgroundColor: color.hex }}
-                    aria-pressed={selected}
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Posição */}
-          <div>
-            <p className="text-lg font-semibold mb-3">Posição da estampa</p>
-            <div className="flex gap-3">
-              {(["frente", "costas", "frente-e-costas"] as const).map((pos) => {
-                const selected = position === pos;
-                return (
-                  <button
-                    key={pos}
-                    type="button"
-                    onClick={() => setPosition(pos)}
-                    className={`flex-1 py-3 rounded-lg border transition-all duration-300 text-sm font-semibold ${
-                      selected
-                        ? "border-[#ff4de0] text-[#ff4de0] shadow-[0_0_15px_rgba(255,77,224,0.4)]"
-                        : "border-neon/30 text-muted hover:border-neon/60"
-                    }`}
-                  >
-                    {POSITION_LABELS[pos]}
-                  </button>
-                );
-              })}
-            </div>
-            {position === "frente-e-costas" && (
-              <p className="mt-2 text-xs text-[#ff9bec]">
-                Peça com estampa dupla — produção artesanal leva +2 dias úteis
-              </p>
-            )}
-          </div>
-
-          {/* Observações */}
-          <div>
-            <label className="block text-lg font-semibold mb-2">Observações para o artesão</label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value.slice(0, 300))}
-              placeholder="Ex.: quero o tom de roxo mais escuro, alinhar a estampa 2cm abaixo da gola..."
-              className="w-full min-h-[80px] p-3 rounded border border-neon/30 bg-black/40 text-text text-sm resize-none focus:ring-2 focus:ring-neon outline-none"
-              maxLength={300}
-            />
-            <p className="mt-1 text-xs text-muted">{notes.length}/300</p>
-          </div>
-
-          {/* Resumo preço */}
+      {/* RESUMO E AÇÕES — LARGURA TOTAL ABAIXO */}
+      <div className="mt-10 hud p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="flex-1">
           <div className="border-t border-neon/25 pt-4">
             <div className="flex justify-between mb-1">
               <span className="text-muted">Preço base</span>
@@ -269,22 +277,22 @@ export default function PersonalizarPage() {
               <span className="glow-text">{formatBRL(totalPrice)}</span>
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={!canAdd}
-              className="neon-btn py-4 flex items-center justify-center gap-2"
-            >
-              {feedback || (canAdd ? "Adicionar ao carrinho personalizado" : "Escolha uma estampa para continuar")}
-            </button>
-            <WhatsAppButton
-              message={whatsappMessage}
-              label="Falar com o artesão pelo WhatsApp"
-              className="ghost-btn py-4"
-            />
-          </div>
+        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={!canAdd}
+            className="neon-btn py-4 flex-1 sm:w-auto flex items-center justify-center gap-2"
+          >
+            {feedback || (canAdd ? "Adicionar ao carrinho personalizado" : "Escolha uma estampa para continuar")}
+          </button>
+          <WhatsAppButton
+            message={whatsappMessage}
+            label="Falar com o artesão pelo WhatsApp"
+            className="ghost-btn py-4 flex-1 sm:w-auto"
+          />
         </div>
       </div>
     </div>
