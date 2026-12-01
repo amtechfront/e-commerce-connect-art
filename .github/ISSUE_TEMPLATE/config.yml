@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dúvida sobre o produto
+    url: https://github.com/amtechfront/Connect-art/discussions
+    about: Use Discussions para dúvidas gerais.

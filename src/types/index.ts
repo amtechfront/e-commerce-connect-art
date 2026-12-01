@@ -1,0 +1,53 @@
+export type Size = "P" | "M" | "G" | "GG";
+export type ArtKey = "head" | "planet" | "eye" | "signal" | "bloom";
+
+export type StampPosition = "frente" | "costas" | "frente-e-costas";
+export type ShirtColor = "preta" | "branca" | "cinza" | "off-white";
+
+export interface Stamp {
+  id: string;
+  name: string;
+  image: string;
+  gradient: string;
+}
+
+export interface Customization {
+  stampId: string;
+  stampName: string;
+  stampImage: string;
+  shirtColor: ShirtColor;
+  position: StampPosition;
+  notes?: string;
+}
+
+export interface Variant {
+  id: string;
+  size: Size;
+  color: string;
+  stock: number;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  price: number;
+  image: string;
+  art: ArtKey;
+  shirt: string;
+  ink: string;
+  variants: Variant[];
+  available: boolean;
+}
+
+export interface CartItem {
+  productId: string;
+  variantId: string;
+  name: string;
+  size: Size;
+  price: number;
+  quantity: number;
+  stock: number;
+  customization?: Customization;
+}
