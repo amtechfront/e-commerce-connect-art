@@ -7,6 +7,7 @@ import type { Customization, ShirtColor, StampPosition } from "@/types";
 import { useCart } from "@/components/CartProvider";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { ShirtMockup } from "@/components/ShirtMockup";
+import { getStampSvg } from "@/components/stamp-svgs";
 import { stamps, getStampById } from "@/data/stamps";
 import { getProductBySlug } from "@/data/products";
 import { formatBRL } from "@/lib/format";
@@ -166,8 +167,17 @@ export default function PersonalizarPage() {
                         : "border-neon/20 hover:border-neon/50"
                     } bg-black/30`}
                   >
-                    <div className={`w-16 h-16 rounded-full mb-1 flex items-center justify-center text-2xl ${s.gradient} shadow-[0_0_10px_rgba(138,77,255,0.4)]`}>
-                      ✨
+                    <div
+                      className={`w-16 h-16 rounded-full mb-1 flex items-center justify-center ${s.gradient} shadow-[0_0_10px_rgba(138,77,255,0.4)]`}
+                      style={{ color: "#ffffff" }}
+                    >
+                      <svg
+                        width="100%"
+                        height="100%"
+                        viewBox="0 0 100 100"
+                        dangerouslySetInnerHTML={{ __html: getStampSvg(s.id) || "" }}
+                        style={{ filter: "drop-shadow(0 0 6px currentColor)" }}
+                      />
                     </div>
                     <span className="text-xs font-bold">{s.name}</span>
                   </button>
