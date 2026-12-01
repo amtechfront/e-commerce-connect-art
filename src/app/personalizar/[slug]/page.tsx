@@ -136,25 +136,6 @@ export default function PersonalizarPage() {
       <div className="grid gap-10 lg:grid-cols-2 items-start">
         {/* ESQUERDA — CAMISA E OPÇÕES */}
         <div className="hud p-8 rounded-2xl shadow-[0_0_30px_rgba(77,243,255,0.2)] flex flex-col items-center gap-8 min-h-[500px]">
-          {/* Preview da camisa */}
-          <div className="relative w-full max-w-xs">
-            <ShirtMockup
-              shirtColor={shirtColor}
-              stampId={stampId}
-              stampName={stamp?.name ?? ""}
-              size="medium"
-            />
-          </div>
-
-          <p className="text-xs text-muted text-center max-w-sm leading-relaxed">
-            Prévia ilustrativa. A peça final é feita à mão e pode ter pequenas variações — é isso que
-            torna cada camiseta única.
-          </p>
-          <div className="flex items-center gap-1 text-xs text-neon font-bold tracking-widest uppercase mb-6">
-            <span>✦</span>
-            <span>Feito à mão sob encomenda</span>
-          </div>
-
           {/* Cor da camiseta */}
           <div className="w-full">
             <p className="text-lg font-semibold mb-3">Cor da Camisa</p>
@@ -177,6 +158,25 @@ export default function PersonalizarPage() {
                 );
               })}
             </div>
+          </div>
+
+          {/* Preview da camisa */}
+          <div className="relative w-full max-w-xs">
+            <ShirtMockup
+              shirtColor={shirtColor}
+              stampId={stampId}
+              stampName={stamp?.name ?? ""}
+              size="medium"
+            />
+          </div>
+
+          <p className="text-xs text-muted text-center max-w-sm leading-relaxed">
+            Prévia ilustrativa. A peça final é feita à mão e pode ter pequenas variações — é isso que
+            torna cada camiseta única.
+          </p>
+          <div className="flex items-center gap-1 text-xs text-neon font-bold tracking-widest uppercase mb-6">
+            <span>✦</span>
+            <span>Feito à mão sob encomenda</span>
           </div>
         </div>
 
