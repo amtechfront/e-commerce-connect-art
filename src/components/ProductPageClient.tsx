@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Product } from "@/types";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { formatBRL } from "@/lib/format";
 
 export function ProductPageClient({ product }: { product: Product }) {
@@ -16,8 +15,6 @@ export function ProductPageClient({ product }: { product: Product }) {
     if (!variant) return;
     router.push(`/personalizar/${product.slug}?size=${variant.size}`);
   };
-
-  const message = `Olá! Quero comprar a ${product.name}${variant ? `, tamanho ${variant.size}` : ""}, por ${formatBRL(product.price)}.`;
 
   return (
     <div className="flex flex-col justify-center">
@@ -40,7 +37,6 @@ export function ProductPageClient({ product }: { product: Product }) {
         <button type="button" className="neon-btn" disabled={!variant} onClick={handlePersonalizar}>
           {variant ? "Personalizar e comprar" : "Escolha um tamanho"}
         </button>
-        <WhatsAppButton message={message} />
       </div>
       <Link href="/carrinho" className="mt-6 text-lg text-neon underline-offset-4 hover:underline">Ver minha sacola</Link>
     </div>
