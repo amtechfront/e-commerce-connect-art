@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from "react";
 import type { CartItem, Customization, ShirtColor, StampPosition } from "@/types";
 import { useCart } from "@/components/CartProvider";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { ShirtMockup } from "@/components/ShirtMockup";
 import { stamps, getStampById } from "@/data/stamps";
 import { getProductBySlug } from "@/data/products";
 import { formatBRL } from "@/lib/format";
@@ -120,32 +121,12 @@ export default function PersonalizarPage() {
       <div className="grid gap-8 lg:grid-cols-2">
         {/* COLUNA ESQUERDA — PREVIEW */}
         <div className="hud p-8 flex flex-col items-center gap-6 min-h-[500px]">
-          <div className="flex flex-col items-center gap-4 transition-all duration-300">
-            <div className={`relative w-64 h-80 rounded-lg overflow-hidden border-2 border-neon/30 flex items-center justify-center shadow-[0_0_30px_rgba(77,243,255,0.2)] ${shirtColor === "preta" ? "bg-black" : shirtColor === "branca" ? "bg-white" : shirtColor === "cinza" ? "bg-gray-600" : "bg-gray-300"}`}>
-              <div className="absolute inset-0 flex items-center justify-center text-muted text-sm">
-                Camiseta {shirtColorLabel}
-              </div>
-              {stamp && (
-                <div className="absolute inset-0 flex items-center justify-center opacity-90 transition-opacity duration-300">
-                  <div
-                    className={`w-32 h-32 rounded-full flex items-center justify-center text-4xl ${stamp.gradient} shadow-[0_0_20px_rgba(138,77,255,0.6)]`}
-                  >
-                    ✨
-                  </div>
-                </div>
-              )}
-            </div>
-            {position === "frente-e-costas" && (
-              <div className="flex gap-4">
-                <div className="w-24 h-32 rounded border border-neon/30 bg-black/40 flex items-center justify-center text-xs text-muted">
-                  Frente
-                </div>
-                <div className="w-24 h-32 rounded border border-neon/30 bg-black/40 flex items-center justify-center text-xs text-muted">
-                  Costas
-                </div>
-              </div>
-            )}
-          </div>
+          <ShirtMockup
+            shirtColor={shirtColor}
+            stampId={stampId}
+            stampName={stamp?.name ?? ""}
+            position={position}
+          />
           <p className="text-xs text-muted text-center max-w-sm leading-relaxed">
             Prévia ilustrativa. A peça final é feita à mão e pode ter pequenas variações — é isso que
             torna única.
