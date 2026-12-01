@@ -10,11 +10,11 @@ const SHIRT_FRONT_PATH =
 // SVG da camisa — costas (espelhado horizontalmente da frente)
 const SHIRT_BACK_PATH = SHIRT_FRONT_PATH;
 
-const SHIRT_COLORS: Record<string, { label: string; hex: string }> = {
-  preta: { label: "Preta", hex: "#0b0b12" },
-  branca: { label: "Branca", hex: "#f4f4f8" },
-  cinza: { label: "Cinza", hex: "#6b7280" },
-  "off-white": { label: "Off-white", hex: "#e8e0d0" },
+const SHIRT_COLORS: Record<string, { label: string; hex: string; border: string }> = {
+  preta: { label: "Preta", hex: "#0b0b12", border: "#1a1a2e" },
+  branca: { label: "Branca", hex: "#f4f4f8", border: "#e2e8f0" },
+  cinza: { label: "Cinza", hex: "#6b7280", border: "#9ca3af" },
+  "off-white": { label: "Off-white", hex: "#e8e0d0", border: "#d1d5db" },
 };
 
 interface ShirtSideProps {
@@ -51,26 +51,27 @@ function ShirtSide({
 
   const shirtPath = side === "frente" ? SHIRT_FRONT_PATH : SHIRT_BACK_PATH;
   const isBack = side === "costas";
+  const borderColor = color.border;
 
   return (
     <div
       className="relative w-48 h-56 flex items-center justify-center overflow-hidden rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.4)]"
       style={{ backgroundColor: fill }}
     >
-      {/* SVG da camisa com cor aplicada */}
+      {/* SVG da camisa com cor aplicada e borda para destacar do fundo */}
       <svg
         width="100%"
         height="100%"
         viewBox="0 0 1280 952"
         preserveAspectRatio="xMidYMid meet"
-        style={{ display: "block" }}
+        style={{ display: "block", filter: "drop-shadow(0 0 8px rgba(0,0,0,0.3))" }}
       >
         {isBack ? (
           <g transform="scale(-1, 1) translate(-1280, 0)">
-            <path d={shirtPath} fill={fill} />
+            <path d={shirtPath} fill={fill} stroke={borderColor} strokeWidth="4" />
           </g>
         ) : (
-          <path d={shirtPath} fill={fill} />
+          <path d={shirtPath} fill={fill} stroke={borderColor} strokeWidth="4" />
         )}
       </svg>
 
