@@ -38,6 +38,42 @@ export const stamps: Stamp[] = [
     image: "/stamps/espiral-cromatica.png",
     gradient: "from-cyan-400 via-blue-500 to-violet-500",
   },
+  {
+    id: "buraco-negro",
+    name: "Buraco Negro",
+    image: "/stamps/buraco-negro.png",
+    gradient: "from-slate-900 via-gray-800 to-black",
+  },
+  {
+    id: "galaxia-espiral",
+    name: "Galáxia Espiral",
+    image: "/stamps/galaxia-espiral.png",
+    gradient: "from-indigo-600 via-purple-500 to-pink-500",
+  },
+  {
+    id: "portal-dimensional",
+    name: "Portal Dimensional",
+    image: "/stamps/portal-dimensional.png",
+    gradient: "from-cyan-400 via-blue-500 to-violet-600",
+  },
+  {
+    id: "nebulosa-orion",
+    name: "Nebulosa de Órion",
+    image: "/stamps/nebulosa-orion.png",
+    gradient: "from-pink-500 via-orange-400 to-red-600",
+  },
+  {
+    id: "singularidade",
+    name: "Singularidade",
+    image: "/stamps/singularidade.png",
+    gradient: "from-gray-900 via-gray-700 to-slate-800",
+  },
+  {
+    id: "warp-speed",
+    name: "Warp Speed",
+    image: "/stamps/warp-speed.png",
+    gradient: "from-yellow-400 via-orange-500 to-red-600",
+  },
 ];
 
 export function getStampById(id: string): Stamp | undefined {
