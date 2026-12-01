@@ -3,12 +3,25 @@
 import type { StampPosition } from "@/types";
 import { getStampSvg } from "@/components/stamp-svgs";
 
-// SVG da camisa — frente (arquivo 295242.svg na raiz)
-const SHIRT_FRONT_PATH =
-  "M3300 9506 c-35 -9 -2950 -1550 -3127 -1653 -55 -32 -120 -103 -146 -161 -30 -66 -30 -179 1 -246 39 -87 1065 -1716 1107 -1758 22 -23 69 -55 105 -72 58 -27 75 -31 155 -31 55 0 104 6 125 14 19 8 381 198 803 423 422 224 770 408 773 408 2 0 4 -1384 4 -3075 l0 -3074 21 -55 c39 -106 142 -191 259 -216 41 -8 808 -10 3045 -8 l2990 3 50 23 c104 48 165 109 203 204 16 40 17 238 22 3124 l5 3081 760 -405 c418 -223 789 -416 825 -428 139 -50 291 -15 392 90 37 39 1065 1676 1100 1752 31 67 31 180 1 246 -26 58 -91 129 -146 161 -192 111 -3075 1635 -3120 1649 -55 17 -116 18 -977 18 l-918 0 -11 -33 c-40 -121 -309 -220 -742 -274 -110 -13 -217 -18 -459 -18 -242 0 -349 5 -459 18 -438 54 -701 151 -742 274 l-11 33 -921 -1 c-695 0 -933 -3 -967 -13z";
+// SVG simples de camisa — desenhado com paths básicos para garantir renderização
+const SHIRT_FRONT_SVG = `
+  <svg width="100%" height="100%" viewBox="0 0 200 220" preserveAspectRatio="xMidYMid meet">
+    <!-- Gola -->
+    <path d="M70 30 Q100 20 130 30 L140 70 L140 210 H60 L60 70 Z" fill="currentColor" />
+    <!-- Costura gola -->
+    <path d="M70 30 Q100 20 130 30" fill="none" stroke="rgba(0,0,0,0.2)" strokeWidth="2" />
+  </svg>
+`;
 
-// SVG da camisa — costas (espelhado horizontalmente da frente)
-const SHIRT_BACK_PATH = SHIRT_FRONT_PATH;
+// SVG simples de camisa — costas (mesmo formato, sem gola visível à frente)
+const SHIRT_BACK_SVG = `
+  <svg width="100%" height="100%" viewBox="0 0 200 220" preserveAspectRatio="xMidYMid meet">
+    <!-- Gola costas (mais baixa) -->
+    <path d="M80 35 Q100 30 120 35 L130 75 L130 210 H70 L70 75 Z" fill="currentColor" />
+    <!-- Costura gola costas -->
+    <path d="M80 35 Q100 30 120 35" fill="none" stroke="rgba(0,0,0,0.2)" strokeWidth="2" />
+  </svg>
+`;
 
 const SHIRT_COLORS: Record<string, { label: string; hex: string; border: string }> = {
   preta: { label: "Preta", hex: "#0b0b12", border: "#1a1a2e" },
@@ -49,8 +62,7 @@ function ShirtSide({
     />
   ) : null;
 
-  const shirtPath = side === "frente" ? SHIRT_FRONT_PATH : SHIRT_BACK_PATH;
-  const isBack = side === "costas";
+  const shirtSvgContent = side === "frente" ? SHIRT_FRONT_SVG : SHIRT_BACK_SVG;
   const borderColor = color.border;
 
   return (
@@ -62,18 +74,19 @@ function ShirtSide({
       <svg
         width="100%"
         height="100%"
-        viewBox="0 0 1280 952"
+        viewBox="0 0 200 220"
         preserveAspectRatio="xMidYMid meet"
-        style={{ display: "block", filter: "drop-shadow(0 0 8px rgba(0,0,0,0.3))" }}
-      >
-        {isBack ? (
-          <g transform="scale(-1, 1) translate(-1280, 0)">
-            <path d={shirtPath} fill={fill} stroke={borderColor} strokeWidth="4" />
-          </g>
-        ) : (
-          <path d={shirtPath} fill={fill} stroke={borderColor} strokeWidth="4" />
-        )}
-      </svg>
+        style={{
+          display: "block",
+          filter: "drop-shadow(0 0 8px rgba(0,0,0,0.3))",
+        }}
+        dangerouslySetInnerHTML={{
+          __html: shirtSvgContent.replace('fill="currentColor"', `fill="${fill}"`).replace(
+            'stroke="rgba(0,0,0,0.2)"',
+            `stroke="${borderColor}" strokeWidth="3"`,
+          ),
+        }}
+      />
 
       {stampContent && (
         <div
@@ -81,7 +94,7 @@ function ShirtSide({
           style={{
             width: stampSize,
             height: stampSize,
-            top: "30%", // região do peito / costas
+            top: "28%", // região do peito / costas
             left: "50%",
             transform: "translateX(-50%)",
           }}
