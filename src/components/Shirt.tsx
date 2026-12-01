@@ -59,7 +59,7 @@ export function Shirt({ art, base, ink, className }: { art: ArtKey; base: string
     >
       <path d={TEE} fill={base} />
       <path d="M76 13Q100 38 124 13" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="5" />
-      <g fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 3px ${ink})` }}>
+      <g fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 3px ${ink})`, transformOrigin: "100px 118px", transform: "scale(0.9)" }}>
         {ART[art](ink)}
       </g>
     </svg>
