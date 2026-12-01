@@ -4,23 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Product } from "@/types";
-import { useCart } from "@/components/CartProvider";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { formatBRL } from "@/lib/format";
 
 export function ProductPageClient({ product }: { product: Product }) {
-  const { addItem } = useCart();
   const router = useRouter();
   const [variantId, setVariantId] = useState<string | null>(null);
-  const [added, setAdded] = useState(false);
   const variant = product.variants.find((v) => v.id === variantId);
-
-  const handleAdd = () => {
-    if (!variant) return;
-    addItem(product, variant);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
-  };
 
   const handlePersonalizar = () => {
     if (!variant) return;
@@ -48,7 +38,7 @@ export function ProductPageClient({ product }: { product: Product }) {
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button type="button" className="neon-btn" disabled={!variant} onClick={handlePersonalizar}>
-          {added ? "✓ Adicionado!" : variant ? "Personalizar e comprar" : "Escolha um tamanho"}
+          {variant ? "Personalizar e comprar" : "Escolha um tamanho"}
         </button>
         <WhatsAppButton message={message} />
       </div>

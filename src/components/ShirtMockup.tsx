@@ -3,9 +3,6 @@
 import type { StampPosition } from "@/types";
 import { getStampSvg } from "@/components/stamp-svgs";
 
-const TEE_PATH =
-  "M72 12L22 42L40 82L58 72L58 206H142V72L160 82L178 42L128 12Q100 30 72 12Z";
-
 const SHIRT_COLORS: Record<string, string> = {
   preta: "#0b0b12",
   branca: "#f4f4f8",

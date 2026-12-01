@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
-import type { CartItem, Customization, ShirtColor, StampPosition } from "@/types";
+import type { Customization, ShirtColor, StampPosition } from "@/types";
 import { useCart } from "@/components/CartProvider";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { ShirtMockup } from "@/components/ShirtMockup";
@@ -66,8 +66,10 @@ export default function PersonalizarPage() {
 
   const canAdd = Boolean(stampId && shirtColor && position && product && variant && size);
 
+  const hasProduct = Boolean(product);
+
   const customization = useMemo<Customization | null>(() => {
-    if (!stamp || !product) return null;
+    if (!stamp || !hasProduct) return null;
     return {
       stampId: stamp.id,
       stampName: stamp.name,
@@ -76,7 +78,7 @@ export default function PersonalizarPage() {
       position,
       ...(notes ? { notes } : {}),
     };
-  }, [stamp, product, shirtColor, position, notes]);
+  }, [stamp, hasProduct, shirtColor, position, notes]);
 
   const handleAddToCart = () => {
     if (!canAdd || !variant || !customization || !product || !size) return;
