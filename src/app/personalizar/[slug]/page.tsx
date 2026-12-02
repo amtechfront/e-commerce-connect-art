@@ -172,10 +172,6 @@ export default function PersonalizarPage() {
             Prévia ilustrativa. A peça final é feita à mão e pode ter pequenas variações — é isso que
             torna cada camiseta única.
           </p>
-          <div className="flex items-center gap-1 text-xs text-neon font-bold tracking-widest uppercase mb-6">
-            <span>✦</span>
-            <span>Feito à mão sob encomenda</span>
-          </div>
         </div>
 
         {/* DIREITA — ESTAMPAS + POSIÇÃO + OBSERVAÇÕES + BOTÕES */}
