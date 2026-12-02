@@ -133,7 +133,7 @@ export default function PersonalizarPage() {
       {/* LAYOUT LADO A LADO */}
       <div className="grid gap-10 lg:grid-cols-2 items-start">
         {/* ESQUERDA — CAMISA E OPÇÕES */}
-        <div className="hud p-8 rounded-2xl shadow-[0_0_30px_rgba(77,243,255,0.2)] flex flex-col items-center gap-8 min-h-[500px]">
+        <div className="hud p-8 rounded-2xl shadow-[0_0_30px_rgba(77,243,255,0.2)] flex flex-col items-center gap-8 min-h-[600px]">
           {/* Cor da camiseta */}
           <div className="w-full">
             <p className="text-lg font-semibold mb-3">Cor da Camisa</p>
@@ -179,7 +179,7 @@ export default function PersonalizarPage() {
         </div>
 
         {/* DIREITA — ESTAMPAS + POSIÇÃO + OBSERVAÇÕES + BOTÕES */}
-        <div className="hud p-8 rounded-2xl shadow-[0_0_30px_rgba(77,243,255,0.2)] flex flex-col gap-8">
+        <div className="hud p-8 rounded-2xl shadow-[0_0_30px_rgba(77,243,255,0.2)] flex flex-col gap-8 min-h-[600px]">
           {/* Estampas */}
           <div className="w-full">
             <div className="flex items-center gap-2 mb-4">
@@ -254,11 +254,13 @@ export default function PersonalizarPage() {
               >
                 {feedback || (canAdd ? "Confirmar Personalização" : "Escolha estampa, cor e tamanho")}
               </button>
-              <WhatsAppButton
-                message={whatsappMessage}
-                label="Falar com o Artesão"
-                className="flex-1 ghost-btn py-4 px-8 text-sm uppercase tracking-wider"
-              />
+              {stampId && shirtColor ? (
+                <WhatsAppButton
+                  message={whatsappMessage}
+                  label="Falar com o Artesão"
+                  className="flex-1 ghost-btn py-4 px-8 text-sm uppercase tracking-wider"
+                />
+              ) : null}
             </div>
           </div>
         </div>
