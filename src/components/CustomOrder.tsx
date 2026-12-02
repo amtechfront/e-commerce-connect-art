@@ -4,9 +4,9 @@ const STEPS = [
   { n: "3", title: "Pague e receba em casa", text: "Pague com Pix ou cartão pelo Mercado Pago. Depois produzimos a sua peça e enviamos." },
 ];
 
-export function CustomOrder() {
+export function CustomOrder({ className }: { className?: string }) {
   return (
-    <section id="como-funciona" className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
+    <section id="como-funciona" className={`mx-auto max-w-6xl px-5 py-14 sm:px-6 ${className ?? ''}`}>
       <h2 className="text-3xl font-extrabold sm:text-4xl">Como funciona</h2>
       <ol className="mt-8 grid gap-5 md:grid-cols-3">
         {STEPS.map((s) => (
