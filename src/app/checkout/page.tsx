@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
+import { describeItem } from "@/lib/cart-text";
 import { formatBRL } from "@/lib/format";
 
 export default function CheckoutPage() {
@@ -10,14 +11,14 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!ready) return <div className="min-h-[60vh]" />;
+  if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />;
 
   if (items.length === 0) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
-        <h1 className="glow-text text-2xl font-extrabold">Sacola vazia</h1>
-        <p className="mt-3 text-xl text-muted">Adicione itens antes de finalizar a compra.</p>
-        <Link href="/" className="neon-btn mt-8">Ir para a loja</Link>
+        <h1 className="text-2xl font-extrabold">Sua sacola está vazia</h1>
+        <p className="mt-3 text-xl text-muted">Adicione uma camiseta antes de finalizar a compra.</p>
+        <Link href="/#disponiveis" className="neon-btn mt-8">Ver as camisetas</Link>
       </div>
     );
   }
@@ -44,32 +45,47 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10 md:py-16">
-      <h1 className="glow-text text-3xl font-extrabold">Checkout</h1>
-      <p className="mt-3 text-xl text-muted">Revise os itens e pague com Pix ou cartão.</p>
-      <div className="hud mt-8 p-6">
-        <h2 className="text-sm font-bold text-neon">Itens ({count})</h2>
-        <div className="mt-4 space-y-3">
+    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-6 md:py-12">
+      <ol aria-label="Etapas da compra" className="mb-8 flex gap-3 text-base text-muted">
+        <li>1. Sacola</li>
+        <li aria-current="step" className="font-bold text-neon">2. Pagamento</li>
+        <li>3. Confirmação</li>
+      </ol>
+
+      <h1 className="text-3xl font-extrabold">Revise e pague</h1>
+      <p className="mt-2 text-xl text-muted">Confira os itens. Você paga no ambiente seguro do Mercado Pago.</p>
+
+      <section aria-labelledby="itens" className="hud mt-8 p-6">
+        <h2 id="itens" className="text-base font-bold">{count} {count === 1 ? "item" : "itens"}</h2>
+        <ul className="mt-4 divide-y divide-neon/15">
           {items.map((item) => (
-            <div key={item.variantId} className="flex justify-between gap-4">
+            <li key={item.variantId} className="flex justify-between gap-4 py-3">
               <div>
-                <span>{item.name}</span>
-                <p className="text-muted">{item.size} · x{item.quantity}</p>
+                <p className="font-semibold">{item.quantity}x {item.name}</p>
+                <p className="text-muted">{describeItem(item)}</p>
               </div>
               <span className="font-bold">{formatBRL(item.price * item.quantity)}</span>
-            </div>
+            </li>
           ))}
-        </div>
-        <div className="mt-5 flex justify-between border-t border-neon/25 pt-5">
-          <span className="text-xl text-muted">Total</span>
-          <span className="glow-text text-2xl font-bold">{formatBRL(total)}</span>
-        </div>
-      </div>
-      {error && <p role="alert" className="mt-6 rounded border border-[#ff4de0]/50 bg-[#ff4de0]/10 p-4 text-[#ff9bec]">{error}</p>}
-      <button type="button" className="neon-btn mt-8 w-full" disabled={loading} onClick={handleCheckout}>
-        {loading ? "Processando..." : "Pagar com Pix ou cartão"}
+        </ul>
+        <p className="mt-2 flex items-baseline justify-between border-t border-neon/25 pt-5">
+          <span className="text-muted">Total</span>
+          <span className="text-3xl font-bold">{formatBRL(total)}</span>
+        </p>
+      </section>
+
+      {error && (
+        <p role="alert" className="alert mt-6">
+          {error} <Link href="/carrinho" className="font-semibold underline underline-offset-4">Voltar para a sacola</Link>
+        </p>
+      )}
+
+      <button type="button" className="neon-btn mt-8 w-full" disabled={loading} aria-busy={loading} onClick={handleCheckout}>
+        {loading ? "Abrindo o Mercado Pago..." : "Pagar com Pix ou cartão"}
       </button>
-      <p className="mt-4 text-center text-muted">Você será levado ao ambiente seguro do Mercado Pago para concluir o pagamento.</p>
+      <p className="mt-4 text-center text-muted">
+        Não guardamos dados do seu cartão. <Link href="/carrinho" className="underline underline-offset-4 hover:text-neon">Voltar para a sacola</Link>
+      </p>
     </div>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { customVariantId } from "@/data/customize";
 import type { CartItem, Customization, Product, Variant } from "@/types";
 
 interface CartContextType {
   items: CartItem[];
   ready: boolean;
-  addItem: (product: Product, variant: Variant, customization?: Customization) => void;
+  addItem: (product: Product, variant: Variant, customization?: Customization, quantity?: number) => void;
   removeItem: (variantId: string) => void;
   updateQty: (variantId: string, quantity: number) => void;
   clear: () => void;
@@ -42,32 +43,42 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, ready]);
 
-  const addItem = useCallback((product: Product, variant: Variant, customization?: Customization) => {
-    const finalVariantId = customization
-      ? `${product.id}-${customization.shirtColor}-${customization.position}-custom`
-      : variant.id;
-    setItems((prev) => {
-      const existing = prev.find((i) => i.variantId === finalVariantId);
-      if (existing) {
-        return prev.map((i) =>
-          i.variantId === finalVariantId ? { ...i, quantity: Math.min(i.quantity + 1, i.stock) } : i
-        );
-      }
-      return [
-        ...prev,
-        {
-          productId: product.id,
-          variantId: finalVariantId,
-          name: product.name,
-          size: variant.size,
-          price: product.price,
-          quantity: 1,
-          stock: variant.stock,
-          ...(customization ? { customization } : {}),
-        },
-      ];
-    });
-  }, []);
+  const addItem = useCallback(
+    (product: Product, variant: Variant, customization?: Customization, quantity = 1) => {
+      // O identificador inclui estampa, cor, posição e tamanho: peças diferentes nunca se misturam.
+      const id = customization
+        ? customVariantId({
+            slug: product.slug,
+            stampId: customization.stampId,
+            shirtColor: customization.shirtColor,
+            position: customization.position,
+            size: variant.size,
+          })
+        : variant.id;
+      setItems((prev) => {
+        const existing = prev.find((i) => i.variantId === id);
+        if (existing) {
+          return prev.map((i) =>
+            i.variantId === id ? { ...i, quantity: Math.min(i.quantity + quantity, variant.stock) } : i
+          );
+        }
+        return [
+          ...prev,
+          {
+            productId: product.id,
+            variantId: id,
+            name: product.name,
+            size: variant.size,
+            price: product.price,
+            quantity: Math.min(quantity, variant.stock),
+            stock: variant.stock,
+            ...(customization ? { customization } : {}),
+          },
+        ];
+      });
+    },
+    []
+  );
 
   const removeItem = useCallback((variantId: string) => {
     setItems((prev) => prev.filter((i) => i.variantId !== variantId));

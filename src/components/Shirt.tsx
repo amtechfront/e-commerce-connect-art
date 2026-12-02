@@ -37,6 +37,24 @@ const ART: Record<ArtKey, (ink: string) => ReactNode> = {
       <circle cx="100" cy="150" r="5" fill={ink} />
     </>
   ),
+  ufo: (ink) => (
+    <>
+      <ellipse cx="100" cy="92" rx="42" ry="10" fill={ink} fillOpacity=".35" />
+      <path d="M78 88Q100 58 122 88" />
+      <path d="M76 102L52 172M88 103L80 172M100 103V172M112 103L120 172M124 102L148 172" />
+      <path d="M46 174H154" />
+    </>
+  ),
+  stars: (ink) => (
+    <>
+      <path d="M60 152L82 102L112 130L142 78" />
+      <circle cx="60" cy="152" r="6" fill={ink} />
+      <circle cx="82" cy="102" r="5" />
+      <circle cx="112" cy="130" r="7" />
+      <circle cx="142" cy="78" r="9" fill={ink} />
+      <circle cx="142" cy="78" r="15" />
+    </>
+  ),
   bloom: (ink) => (
     <>
       {Array.from({ length: 12 }, (_, i) => (
@@ -48,20 +66,46 @@ const ART: Record<ArtKey, (ink: string) => ReactNode> = {
   ),
 };
 
-export function Shirt({ art, base, ink, className }: { art: ArtKey; base: string; ink: string; className?: string }) {
+export function ArtGlyph({ art, ink }: { art: ArtKey; ink: string }) {
+  return <>{ART[art](ink)}</>;
+}
+
+interface ShirtProps {
+  art: ArtKey | null;
+  base: string;
+  ink: string;
+  outline?: string;
+  view?: "front" | "back";
+  scale?: number;
+  className?: string;
+}
+
+export function Shirt({ art, base, ink, outline, view = "front", scale = 0.62, className }: ShirtProps) {
+  const edge = outline ?? ink;
+  const collar = view === "back" ? "M76 13Q100 20 124 13" : "M76 13Q100 38 124 13";
   return (
     <svg
       viewBox="0 0 200 220"
       role="img"
       aria-label="Camiseta com estampa alienígena"
       className={className}
-      style={{ filter: `drop-shadow(0 0 14px ${ink}66)` }}
+      style={{ filter: `drop-shadow(0 0 14px ${edge}66)` }}
     >
-      <path d={TEE} fill={base} />
-      <path d="M76 13Q100 38 124 13" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="5" />
-      <g fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 3px ${ink})`, transformOrigin: "100px 118px", transform: "scale(0.9)" }}>
-        {ART[art](ink)}
-      </g>
+      <path d={TEE} fill={base} stroke={edge} strokeOpacity=".55" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d={collar} fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="5" />
+      {art && (
+        <g
+          transform={`translate(100 ${view === "back" ? 122 : 130}) scale(${scale}) translate(-100 -118)`}
+          fill="none"
+          stroke={ink}
+          strokeWidth={1.9 / scale}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ filter: `drop-shadow(0 0 3px ${ink})` }}
+        >
+          {ART[art](ink)}
+        </g>
+      )}
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 export type Size = "P" | "M" | "G" | "GG";
-export type ArtKey = "head" | "planet" | "eye" | "signal" | "bloom";
+export type ArtKey = "head" | "planet" | "eye" | "signal" | "bloom" | "ufo" | "stars";
 
 export type StampPosition = "frente" | "costas";
 export type ShirtColor = "preta" | "branca" | "cinza" | "off-white";
@@ -8,7 +8,10 @@ export interface Stamp {
   id: string;
   name: string;
   image: string;
-  gradient: string;
+  /** Cor da tinta em camiseta escura */
+  ink: string;
+  /** Cor da tinta em camiseta clara (mais fechada, para dar contraste) */
+  inkLight: string;
 }
 
 export interface Customization {

@@ -6,16 +6,20 @@ import { useCart } from "@/components/CartProvider";
 export function Header() {
   const { count } = useCart();
   return (
-    <header className="sticky top-0 z-40 border-b border-neon/20 bg-bg/80 shadow-[0_1px_18px_rgba(77,243,255,0.2)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-display text-base font-extrabold tracking-tight sm:text-lg">
-          Connect-art
+    <header className="sticky top-0 z-40 border-b border-neon/20 bg-bg/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-6">
+        <Link href="/" className="font-display text-lg font-extrabold tracking-tight">
+          Connect<span className="glow-text">-art</span>
         </Link>
-        <nav className="flex items-center gap-6 text-lg font-semibold">
-          <Link href="/#disponiveis" className="hidden transition-colors hover:text-neon sm:block">Disponíveis</Link>
-          <Link href="/#encomenda" className="hidden transition-colors hover:text-neon sm:block">Sob encomenda</Link>
-          <Link href="/carrinho" className="ghost-btn !px-4 !py-2" aria-label={`Sacola, ${count} itens`}>
-            Sacola ({count})
+        <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-3">
+          <Link href="/#disponiveis" className="hidden min-h-11 items-center rounded px-3 text-lg font-semibold transition-colors hover:text-neon sm:inline-flex">Coleção</Link>
+          <Link href="/#como-funciona" className="hidden min-h-11 items-center rounded px-3 text-lg font-semibold transition-colors hover:text-neon sm:inline-flex">Como funciona</Link>
+          <Link href="/carrinho" className="ghost-btn !min-h-11 !px-4 !py-2">
+            Sacola
+            <span aria-live="polite" className="rounded-full bg-neon px-2 text-sm text-[#021014]">
+              {count}
+              <span className="sr-only"> {count === 1 ? "item" : "itens"}</span>
+            </span>
           </Link>
         </nav>
       </div>

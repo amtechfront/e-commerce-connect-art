@@ -11,16 +11,17 @@ const rajdhani = Rajdhani({ subsets: ["latin"], variable: "--font-rajdhani", wei
 export const metadata: Metadata = {
   title: "Connect-art - Camisetas Psicodélicas",
   description:
-    "Camisetas psicodélicas feitas sob encomenda. Estampas exclusivas, algodão premium e envio para todo o Brasil.",
+    "Camisetas psicodélicas feitas sob encomenda. Escolha a estampa, a cor e o tamanho. Pague com Pix ou cartão.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${orbitron.variable} ${rajdhani.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
+        <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
         <CartProvider>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <Footer />
         </CartProvider>
       </body>

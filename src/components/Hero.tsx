@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Shirt } from "@/components/Shirt";
 
+const TRUST = ["Pix ou cartão", "Feita sob encomenda", "Envio para todo o Brasil"];
+
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
@@ -16,33 +18,38 @@ export function Hero() {
           ))}
         </svg>
       </div>
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-24">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:py-24">
         <div>
-          <p className="mb-5 inline-flex items-center gap-3 text-lg text-neon">
-            <span className="h-2.5 w-2.5 rounded-full bg-neon shadow-[0_0_12px_#4df3ff,0_0_30px_#4df3ff]" />
-            Sinal recebido, feito sob encomenda
-          </p>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.1] sm:text-5xl lg:text-6xl">
+          <p className="mb-4 text-lg font-semibold text-neon">Camisetas psicodélicas sob encomenda</p>
+          <h1 className="text-balance text-3xl font-extrabold sm:text-4xl lg:text-5xl">
             Arte que você veste.
             <br />
             <span className="glow-text">Conectada a você.</span>
           </h1>
-          <p className="mt-6 max-w-md text-xl leading-snug text-muted">
-            Camisetas psicodélicas com estampas exclusivas, feitas sob encomenda em algodão premium. Escolha uma arte e receba em casa.
+          <p className="mt-6 max-w-lg text-xl leading-snug text-muted">
+            Escolha a camiseta, a estampa, a cor e a posição. A gente produz a sua e envia para o seu endereço.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-5">
-            <Link href="#disponiveis" className="neon-btn">Ver coleção</Link>
-            <Link href="#encomenda" className="ghost-btn">Pedir a minha</Link>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link href="#disponiveis" className="neon-btn">Escolher a minha camiseta</Link>
+            <Link href="#como-funciona" className="ghost-btn">Como funciona</Link>
           </div>
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-muted">
+            {TRUST.map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <span aria-hidden="true" className="text-neon">✓</span>
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center">
-          <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(closest-side,rgba(138,77,255,0.55),transparent_72%)]" />
-          <svg viewBox="0 0 520 520" aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ filter: "drop-shadow(0 0 8px #4df3ff)" }}>
+        <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center" aria-hidden="true">
+          <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(closest-side,rgba(138,77,255,0.5),transparent_72%)]" />
+          <svg viewBox="0 0 520 520" className="absolute inset-0 h-full w-full" style={{ filter: "drop-shadow(0 0 8px #4df3ff)" }}>
             <circle cx="260" cy="260" r="246" fill="none" stroke="#4df3ff" strokeWidth="1.5" />
             <circle className="spin" cx="260" cy="260" r="222" fill="none" stroke="#8a4dff" strokeWidth="3" strokeDasharray="4 18" />
             <circle cx="260" cy="260" r="190" fill="none" stroke="#4df3ff" strokeOpacity=".5" />
           </svg>
-          <Shirt art="head" base="#0b1624" ink="#4df3ff" className="relative w-[66%]" />
+          <Shirt art="head" base="#1b3350" ink="#4df3ff" className="relative w-[66%]" />
         </div>
       </div>
     </section>
