@@ -148,7 +148,7 @@ export default function PersonalizarPage() {
                     className={`w-10 h-10 rounded-full border transition-all duration-300 flex items-center justify-center ${
                       selected
                         ? "ring-2 ring-[#ff4de0] ring-offset-2 ring-offset-black"
-                        : "border-neon/40 hover:border-neon"
+                        : "border-transparent hover:border-neon"
                     }`}
                     style={{ backgroundColor: color.hex }}
                     aria-pressed={selected}
@@ -197,7 +197,7 @@ export default function PersonalizarPage() {
                     className={`aspect-square rounded-lg border transition-all duration-300 flex flex-col items-center justify-center gap-1 ${
                       selected
                         ? "border-2 border-[#ff4de0] shadow-[0_0_15px_rgba(255,77,224,0.5)]"
-                        : "border-neon/20 hover:border-neon/50"
+                        : "border-transparent hover:border-neon"
                     } bg-black/30`}
                   >
                     <div
