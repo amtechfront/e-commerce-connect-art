@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Shirt } from "@/components/Shirt";
+import { AlienHead } from "@/components/AlienHead";
 
 const TRUST = ["Pix ou cartão", "Feita sob encomenda", "Envio para todo o Brasil"];
 
@@ -26,6 +27,7 @@ export function Hero() {
             <br />
             <span className="glow-text">Conectada a você.</span>
           </h1>
+          <AlienHead className="ml-4 sm:ml-6" />
           <p className="mt-6 max-w-lg text-xl leading-snug text-muted">
             Escolha a camiseta, a estampa, a cor e a posição. A gente produz a sua e envia para o seu endereço.
           </p>
@@ -49,7 +51,7 @@ export function Hero() {
             <circle className="spin" cx="260" cy="260" r="222" fill="none" stroke="#8a4dff" strokeWidth="3" strokeDasharray="4 18" />
             <circle cx="260" cy="260" r="190" fill="none" stroke="#4df3ff" strokeOpacity=".5" />
           </svg>
-          <Shirt art="head" base="#1b3350" ink="#4df3ff" className="relative w-[66%]" />
+          <Shirt art="head" base="#1b3350" ink="#4df3ff" className="relative w-[66%] fade-up" />
         </div>
       </div>
     </section>
