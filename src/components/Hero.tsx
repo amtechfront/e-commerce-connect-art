@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Shirt } from "@/components/Shirt";
-import { AlienHead } from "@/components/AlienHead";
 
 const TRUST = ["Pix ou cartão", "Feita sob encomenda", "Envio para todo o Brasil"];
 
@@ -22,14 +21,11 @@ export function Hero() {
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:py-24">
         <div className="fade-up">
           <p className="mb-4 text-lg font-semibold text-neon">Camisetas psicodélicas sob encomenda</p>
-          <div className="flex items-center gap-3 sm:gap-6">
-            <h1 className="text-balance text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Arte que você veste.
-              <br />
-              <span className="glow-text">Conectada a você.</span>
-            </h1>
-            <AlienHead className="shrink-0" />
-          </div>
+          <h1 className="text-balance text-3xl font-extrabold sm:text-4xl lg:text-5xl">
+            Arte que você veste.
+            <br />
+            <span className="glow-text">Conectada a você.</span>
+          </h1>
           <p className="mt-6 max-w-lg text-xl leading-snug text-muted">
             Escolha a camiseta, a estampa, a cor e a posição. A gente produz a sua e envia para o seu endereço.
           </p>
@@ -48,7 +44,7 @@ export function Hero() {
         </div>
         <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center" aria-hidden="true" style={{ transitionDelay: '100ms' }}>
           <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(closest-side,rgba(138,77,255,0.5),transparent_72%)]" />
-          <svg viewBox="0 0 520 520" className="absolute inset-0 h-full w-full" style={{ filter: "drop-shadow(0 0 8px #4df3ff)" }}>
+          <svg viewBox="0 0 520 520" className="absolute inset-0 h-full w-full fade-in" style={{ filter: "drop-shadow(0 0 8px #4df3ff)" }}>
             <circle cx="260" cy="260" r="246" fill="none" stroke="#4df3ff" strokeWidth="1.5" />
             <circle className="spin" cx="260" cy="260" r="222" fill="none" stroke="#8a4dff" strokeWidth="3" strokeDasharray="4 18" />
             <circle cx="260" cy="260" r="190" fill="none" stroke="#4df3ff" strokeOpacity=".5" />
