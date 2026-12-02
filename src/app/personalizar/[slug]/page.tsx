@@ -145,7 +145,7 @@ export default function PersonalizarPage() {
                     key={key}
                     type="button"
                     onClick={() => setShirtColor(key as ShirtColor)}
-                    className={`w-12 h-12 rounded-full border transition-all duration-300 flex items-center justify-center ${
+                    className={`w-10 h-10 rounded-full border transition-all duration-300 flex items-center justify-center ${
                       selected
                         ? "ring-2 ring-[#ff4de0] ring-offset-2 ring-offset-black"
                         : "border-neon/40 hover:border-neon"
