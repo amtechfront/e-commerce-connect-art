@@ -1,14 +1,21 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { adminEnabled, endSession, passwordMatches, requireAdmin, startSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { rateLimit } from "@/lib/rate-limit";
 import { isOrderStatus } from "@/lib/order-labels";
 import { setOrderStatus } from "@/lib/orders";
 import { GLYPH_KEYS } from "@/components/StampGlyph";
 import { SIZES } from "@/data/customize";
 
 export async function loginAction(formData: FormData) {
+  const headersList = await headers();
+  const rl = rateLimit(headersList);
+  if (!rl.ok) {
+    redirect("/admin/login?erro=rate_limit");
+  }
   if (!adminEnabled()) redirect("/admin/login?erro=desativado");
   if (!passwordMatches(String(formData.get("senha") ?? ""))) {
     await new Promise((r) => setTimeout(r, 600)); // atrapalha quem tenta adivinhar a senha

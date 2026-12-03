@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 import { client, Payment } from "@/lib/mercadopago";
 import { mpSignatureIsValid } from "@/lib/mp-signature";
 import { setOrderStatus, statusFromPayment } from "@/lib/orders";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  const rl = rateLimit(req.headers);
+  if (!rl.ok) {
+    return NextResponse.json({ error: "Muitas requisições. Tente novamente em 1 minuto." }, { status: 429 });
+  }
+
   try {
     const url = new URL(req.url);
     const body = await req.json().catch(() => ({}));
