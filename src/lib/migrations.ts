@@ -1,5 +1,5 @@
 import "server-only";
-import { getDb } from "@/lib/db";
+import type { Client } from "@libsql/client";
 
 /**
  * Registro simples de migrações versionadas.
@@ -10,7 +10,7 @@ import { getDb } from "@/lib/db";
 export type Migration = {
   id: number;
   name: string;
-  up: (db: Awaited<ReturnType<typeof getDb>>) => Promise<void>;
+  up: (db: Client) => Promise<void>;
 };
 
 const MIGRATIONS: Migration[] = [
@@ -47,9 +47,7 @@ const MIGRATIONS: Migration[] = [
   */
 ];
 
-export async function runMigrations(): Promise<void> {
-  const db = await getDb();
-
+export async function runMigrations(db: Client): Promise<void> {
   // Garante que a tabela de controle exista
   await MIGRATIONS[0].up(db);
 

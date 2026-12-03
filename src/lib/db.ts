@@ -79,7 +79,7 @@ async function init(): Promise<Client> {
   await db.execute("PRAGMA foreign_keys = ON");
   await db.batch(SCHEMA, "write");
 
-  await runMigrations();
+  await runMigrations(db);
 
   const { rows } = await db.execute("SELECT COUNT(*) AS n FROM products");
   if (Number(rows[0].n) === 0) await seed(db);
