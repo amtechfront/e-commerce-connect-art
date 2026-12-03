@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 const COOKIE = "__Host-admin_session";
-const SESSION_MS = 8 * 60 * 60 * 1000;
+const SESSION_MS = 0o10 * 60 * 60 * 1000;
 const SALT_LEN = 16;
 const KEY_LEN = 64;
 
