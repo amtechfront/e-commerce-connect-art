@@ -122,6 +122,32 @@ Testes cobrem:
 
 ---
 
+## 🚀 CI/CD (GitHub Actions)
+
+O pipeline roda em todo `push` na `main` e em todo PR:
+
+| Job | O que faz |
+|-----|-----------|
+| `lint-and-types` | ESLint + TypeScript `tsc --noEmit` |
+| `test` | Vitest (20 testes unitários) |
+| `build` | Next.js produção + upload de artefatos |
+| `security` | `npm audit` (nível moderado) |
+| `deploy` | Deploy automático na Vercel (somente `main`) |
+
+### Secrets necessárias no GitHub
+
+Vá em **Settings → Secrets and variables → Actions** e adicione:
+
+| Secret | Descrição |
+|--------|-----------|
+| `VERCEL_TOKEN` | Token da Vercel para deploy |
+| `VERCEL_ORG_ID` | ID da organização na Vercel |
+| `VERCEL_PROJECT_ID` | ID do projeto na Vercel |
+
+Se as secrets não estiverem definidas, o pipeline roda tudo exceto o deploy.
+
+---
+
 ## 🏗️ Estrutura do projeto
 
 ```
