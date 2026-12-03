@@ -1,29 +1,47 @@
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-const COOKIE = "admin_session";
+const COOKIE = "__Host-admin_session";
 const SESSION_MS = 8 * 60 * 60 * 1000;
+const SALT_LEN = 16;
+const KEY_LEN = 64;
 
 export function adminEnabled(): boolean {
-  return Boolean(process.env.ADMIN_PASSWORD);
+  return Boolean(process.env.ADMIN_PASSWORD_HASH);
 }
 
-function secret(): string {
-  return process.env.ADMIN_SESSION_SECRET || `connect-art:${process.env.ADMIN_PASSWORD ?? ""}`;
+function sessionSecret(): string {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error(
+      "ADMIN_SESSION_SECRET nao definido ou muito curto. Defina um valor aleatorio de 32+ caracteres em .env.local",
+    );
+  }
+  return secret;
 }
 
-const sha = (s: string) => createHash("sha256").update(s).digest();
+export function generatePasswordHash(senha: string): string {
+  const salt = randomBytes(SALT_LEN);
+  const key = scryptSync(senha, salt, KEY_LEN);
+  return `scrypt:${salt.toString("hex")}:${key.toString("hex")}`;
+}
 
 export function passwordMatches(input: string): boolean {
-  const real = process.env.ADMIN_PASSWORD;
-  if (!real) return false;
-  return timingSafeEqual(sha(input), sha(real));
+  const stored = process.env.ADMIN_PASSWORD_HASH;
+  if (!stored) return false;
+  const parts = stored.split(":");
+  if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+  const salt = Buffer.from(parts[1], "hex");
+  const expected = Buffer.from(parts[2], "hex");
+  const derived = scryptSync(input, salt, expected.length);
+  if (derived.length !== expected.length) return false;
+  return timingSafeEqual(derived, expected);
 }
 
 function sign(payload: string): string {
-  return createHmac("sha256", secret()).update(payload).digest("hex");
+  return createHmac("sha256", sessionSecret()).update(payload).digest("hex");
 }
 
 function tokenIsValid(token: string | undefined): boolean {
@@ -47,8 +65,8 @@ export async function startSession(): Promise<void> {
   const exp = String(Date.now() + SESSION_MS);
   (await cookies()).set(COOKIE, `${exp}.${sign(exp)}`, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    secure: true,
     path: "/",
     maxAge: SESSION_MS / 1000,
   });
