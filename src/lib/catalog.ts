@@ -39,10 +39,13 @@ function toStamp(r: Row): Stamp {
 
 const SIZE_ORDER: Record<string, number> = { P: 0, M: 1, G: 2, GG: 3 };
 
-export async function getProducts(): Promise<Product[]> {
+export async function getProducts(availableOnly = false): Promise<Product[]> {
   const db = await getDb();
+  const sql = availableOnly
+    ? "SELECT * FROM products WHERE available = 1 ORDER BY position, name"
+    : "SELECT * FROM products ORDER BY position, name";
   const [p, v] = await Promise.all([
-    db.execute("SELECT * FROM products ORDER BY position, name"),
+    db.execute(sql),
     db.execute("SELECT * FROM variants"),
   ]);
   const byProduct = new Map<string, Variant[]>();
@@ -56,7 +59,21 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
-  return (await getProducts()).find((p) => p.slug === slug);
+  const db = await getDb();
+  const { rows } = await db.execute({
+    sql: `SELECT * FROM products WHERE slug = ? LIMIT 1`,
+    args: [slug],
+  });
+  if (rows.length === 0) return undefined;
+  const productRow = rows[0] as Record<string, unknown>;
+  const { rows: variantRows } = await db.execute({
+    sql: `SELECT * FROM variants WHERE product_id = ?`,
+    args: [String(productRow.id)],
+  });
+  const variants = variantRows
+    .map((r) => toVariant(r))
+    .sort((a, b) => SIZE_ORDER[a.size] - SIZE_ORDER[b.size]);
+  return toProduct(productRow, variants);
 }
 
 export async function getStamps(includeInactive = false): Promise<Stamp[]> {
@@ -68,12 +85,7 @@ export async function getStamps(includeInactive = false): Promise<Stamp[]> {
 }
 
 export async function findVariant(variantId: string) {
-  const products = await getProducts();
-  for (const product of products) {
-    const variant = product.variants.find((v) => v.id === variantId);
-    if (variant) return { product, variant };
-  }
-  return undefined;
+  return findVariantById(variantId);
 }
 
 /**

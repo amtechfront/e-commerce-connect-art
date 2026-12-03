@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
-import { findVariant, resolveCustomId } from "@/lib/catalog";
+import { findVariantById, resolveCustomId } from "@/lib/catalog";
 import { MAX_QTY_PER_LINE, POSITIONS, SHIRT_COLORS } from "@/data/customize";
 import type { OrderStatus } from "@/lib/order-labels";
 import type { Size } from "@/types";
@@ -64,7 +64,7 @@ export async function resolveLines(incoming: unknown): Promise<Resolved> {
       continue;
     }
 
-    const found = await findVariant(key);
+    const found = await findVariantById(key);
     if (!found || !found.product.available) return fail(400, "Produto indisponível");
     lines.push({
       key,
@@ -81,7 +81,7 @@ export async function resolveLines(incoming: unknown): Promise<Resolved> {
   const demand = new Map<string, number>();
   for (const l of lines) demand.set(l.variantId, (demand.get(l.variantId) ?? 0) + l.quantity);
   for (const [variantId, total] of demand) {
-    const found = await findVariant(variantId);
+    const found = await findVariantById(variantId);
     if (!found || total > found.variant.stock) {
       const name = found ? `${found.product.name} (${found.variant.size})` : "Produto";
       return fail(409, `${name} não tem estoque suficiente`);

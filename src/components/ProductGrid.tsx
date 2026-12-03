@@ -2,7 +2,7 @@ import { getProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 
 export async function ProductGrid() {
-  const available = (await getProducts()).filter((p) => p.available);
+  const available = await getProducts(true);
   return (
     <section id="disponiveis" className="mx-auto max-w-6xl px-5 py-14 sm:px-6">
       <h2 className="text-3xl font-extrabold sm:text-4xl">Escolha a sua camiseta</h2>
