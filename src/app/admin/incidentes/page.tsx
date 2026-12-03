@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { requireIncidentAuth } from "@/lib/security-log";
-import { getSecurityStats } from "@/lib/security-log";
+import { requireIncidentAuth, getSecurityStats } from "@/lib/security-log";
+import { getAllBans } from "@/lib/ip-ban";
 
 export default async function IncidentPage() {
   await requireIncidentAuth();
 
   const stats = await getSecurityStats();
+  const bannedIps = await getAllBans();
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-6 sm:px-6">
@@ -101,6 +102,37 @@ export default async function IncidentPage() {
           <p className="text-muted text-center py-4">Nenhum incidente registrado ainda.</p>
         )}
       </div>
+
+      {bannedIps.length > 0 && (
+        <div className="mt-8 p-4 bg-red-900/30 rounded-lg border border-red-500/40">
+          <h2 className="text-lg font-semibold text-red-400 mb-4">IPs Bloqueados Temporariamente</h2>
+          <p className="text-sm text-red-200 mb-4">
+            Esses IPs estao bloqueados por 5 minutos devido a muitas tentativas falhas. O bloqueio expira automaticamente.
+          </p>
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-red-500/20">
+                <th className="pb-2 text-red-300">IP</th>
+                <th className="pb-2 text-red-300">Motivo</th>
+                <th className="pb-2 text-red-300">Tentativas</th>
+                <th className="pb-2 text-red-300">Tempo Restante</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bannedIps.map((ban) => (
+                <tr key={ban.ip} className="border-b border-red-900/20">
+                  <td className="py-2 text-red-200 font-mono">{ban.ip}</td>
+                  <td className="py-2 text-red-200 truncate max-w-xs">{ban.reason}</td>
+                  <td className="py-2 text-red-200 font-mono">{ban.attempts}</td>
+                  <td className="py-2 text-red-200 font-mono">
+                    {Math.ceil(ban.remainingMs / 1000)}s
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

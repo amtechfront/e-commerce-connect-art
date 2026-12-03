@@ -1,11 +1,39 @@
 import { NextResponse } from "next/server";
 import { client, Preference } from "@/lib/mercadopago";
 import { createOrder, resolveLines, setOrderStatus } from "@/lib/orders";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/security-log";
 
 export async function POST(req: Request) {
   const rl = rateLimit(req.headers);
+  const ip = getClientIp(req.headers);
+
+  if (rl.banned) {
+    await logSecurityEvent({
+      eventType: "ip_banned",
+      path: "/api/checkout",
+      description: `IP banido tentou acessar checkout - IP: ${ip}, Razão: ${rl.banReason ?? "rate_limit"}`,
+      severity: "critical",
+      metadata: {
+      ip,
+      banRemainingMs: rl.banRemainingMs ?? 0,
+      banReason: rl.banReason ?? "rate_limit",
+    },
+    });
+    return NextResponse.json(
+      { error: "IP bloqueado temporariamente. Tente novamente em 5 minutos." },
+      { status: 429 }
+    );
+  }
+
   if (!rl.ok) {
+    await logSecurityEvent({
+      eventType: "rate_limit",
+      path: "/api/checkout",
+      description: `Rate limit excedido no checkout - IP: ${ip}`,
+      severity: "medium",
+      metadata: { ip, remaining: rl.remaining },
+    });
     return NextResponse.json({ error: "Muitas requisições. Tente novamente em 1 minuto." }, { status: 429 });
   }
 

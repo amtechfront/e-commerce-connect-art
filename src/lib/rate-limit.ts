@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { recordFailedAttempt, isIpBanned } from "@/lib/ip-ban";
 
 // Rate limit simples em memória (desenvolvimento/local).
 // Em produção, usar Redis/Upstash e compartilhar entre instâncias.
@@ -18,22 +19,63 @@ function getIdentifier(reqHeaders: Headers): string {
   return ip;
 }
 
-export function rateLimit(reqHeaders: Headers): { ok: boolean; remaining: number; resetAt: number } {
-  const id = getIdentifier(reqHeaders);
+export function getClientIp(reqHeaders: Headers): string {
+  return getIdentifier(reqHeaders);
+}
+
+export function checkIpBan(ip: string): { banned: boolean; remainingMs?: number; reason?: string } {
+  return isIpBanned(ip);
+}
+
+export function rateLimit(reqHeaders: Headers): {
+  ok: boolean;
+  remaining: number;
+  resetAt: number;
+  ip: string;
+  banned: boolean;
+  banRemainingMs?: number;
+  banReason?: string;
+} {
+  const ip = getIdentifier(reqHeaders);
+
+  // Verifica se o IP esta banido
+  const ban = isIpBanned(ip);
+  if (ban.banned) {
+    return {
+      ok: false,
+      remaining: 0,
+      resetAt: Date.now() + (ban.remainingMs ?? 0),
+      ip,
+      banned: true,
+      banRemainingMs: ban.remainingMs,
+      banReason: ban.reason,
+    };
+  }
+
   const now = Date.now();
-  const entry = store.get(id);
+  const entry = store.get(ip);
 
   if (!entry || now > entry.resetAt) {
-    store.set(id, { count: 1, resetAt: now + WINDOW_MS });
-    return { ok: true, remaining: MAX_REQUESTS - 1, resetAt: now + WINDOW_MS };
+    store.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    return { ok: true, remaining: MAX_REQUESTS - 1, resetAt: now + WINDOW_MS, ip, banned: false };
   }
 
   if (entry.count >= MAX_REQUESTS) {
-    return { ok: false, remaining: 0, resetAt: entry.resetAt };
+    // Limite excedido: registra tentativa falha para possivel banimento
+    const banResult = recordFailedAttempt(ip, "rate_limit_exceeded");
+    return {
+      ok: false,
+      remaining: 0,
+      resetAt: entry.resetAt,
+      ip,
+      banned: banResult.banned,
+      banRemainingMs: banResult.remainingMs,
+      banReason: banResult.banned ? "Muitas tentativas. IP bloqueado temporariamente por 5 minutos." : undefined,
+    };
   }
 
   entry.count++;
-  return { ok: true, remaining: MAX_REQUESTS - entry.count, resetAt: entry.resetAt };
+  return { ok: true, remaining: MAX_REQUESTS - entry.count, resetAt: entry.resetAt, ip, banned: false };
 }
 
 export function rateLimitKey(key: string): { ok: boolean; remaining: number; resetAt: number } {

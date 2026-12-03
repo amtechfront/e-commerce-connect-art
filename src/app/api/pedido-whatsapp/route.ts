@@ -1,11 +1,39 @@
 import { NextResponse } from "next/server";
 import { createOrder, orderMessage, resolveLines } from "@/lib/orders";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/security-log";
 
 // Registra o pedido antes de abrir o WhatsApp, para o pedido aparecer no painel.
 export async function POST(req: Request) {
   const rl = rateLimit(req.headers);
+  const ip = getClientIp(req.headers);
+
+  if (rl.banned) {
+    await logSecurityEvent({
+      eventType: "ip_banned",
+      path: "/api/pedido-whatsapp",
+      description: `IP banido tentou acessar pedido-whatsapp - IP: ${ip}`,
+      severity: "critical",
+      metadata: {
+        ip,
+      },
+    });
+    return NextResponse.json(
+      { error: "IP bloqueado temporariamente." },
+      { status: 429 }
+    );
+  }
+
   if (!rl.ok) {
+    await logSecurityEvent({
+      eventType: "rate_limit",
+      path: "/api/pedido-whatsapp",
+      description: `Rate limit excedido no pedido-whatsapp - IP: ${ip}`,
+      severity: "medium",
+      metadata: {
+        ip,
+      },
+    });
     return NextResponse.json({ error: "Muitas requisições. Tente novamente em 1 minuto." }, { status: 429 });
   }
 

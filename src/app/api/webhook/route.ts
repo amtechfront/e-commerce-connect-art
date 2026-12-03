@@ -2,11 +2,38 @@ import { NextResponse } from "next/server";
 import { client, Payment } from "@/lib/mercadopago";
 import { mpSignatureIsValid } from "@/lib/mp-signature";
 import { setOrderStatus, statusFromPayment } from "@/lib/orders";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/security-log";
 
 export async function POST(req: Request) {
   const rl = rateLimit(req.headers);
+  const ip = getClientIp(req.headers);
+
+  if (rl.banned) {
+    await logSecurityEvent({
+      eventType: "ip_banned",
+      path: "/api/webhook",
+      description: `IP banido tentou acessar webhook - IP: ${ip}`,
+      severity: "critical",
+      metadata: {
+        ip,
+        banRemainingMs: rl.banRemainingMs ?? 0,
+      },
+    });
+    return NextResponse.json(
+      { error: "IP bloqueado temporariamente." },
+      { status: 429 }
+    );
+  }
+
   if (!rl.ok) {
+    await logSecurityEvent({
+      eventType: "rate_limit",
+      path: "/api/webhook",
+      description: `Rate limit excedido no webhook - IP: ${ip}`,
+      severity: "medium",
+      metadata: { ip },
+    });
     return NextResponse.json({ error: "Muitas requisições. Tente novamente em 1 minuto." }, { status: 429 });
   }
 
