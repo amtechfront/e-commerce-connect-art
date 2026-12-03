@@ -19,7 +19,7 @@ export function Hero() {
         </svg>
       </div>
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:py-24">
-        <div className="fade-up">
+        <div>
           <p className="mb-4 text-lg font-semibold text-neon">Camisetas psicodélicas sob encomenda</p>
           <h1 className="text-balance text-3xl font-extrabold sm:text-4xl lg:text-5xl">
             Arte que você veste.
@@ -42,14 +42,14 @@ export function Hero() {
             ))}
           </ul>
         </div>
-        <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center" aria-hidden="true" style={{ transitionDelay: '100ms' }}>
+        <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center" aria-hidden="true">
           <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(closest-side,rgba(138,77,255,0.5),transparent_72%)]" />
-          <svg viewBox="0 0 520 520" className="absolute inset-0 h-full w-full fade-in" style={{ filter: "drop-shadow(0 0 8px #4df3ff)" }}>
+          <svg viewBox="0 0 520 520" className="absolute inset-0 h-full w-full" style={{ filter: "drop-shadow(0 0 8px #4df3ff)" }}>
             <circle cx="260" cy="260" r="246" fill="none" stroke="#4df3ff" strokeWidth="1.5" />
             <circle className="spin" cx="260" cy="260" r="222" fill="none" stroke="#8a4dff" strokeWidth="3" strokeDasharray="4 18" />
             <circle cx="260" cy="260" r="190" fill="none" stroke="#4df3ff" strokeOpacity=".5" />
           </svg>
-          <Shirt art="head" base="#1b3350" ink="#4df3ff" className="relative w-[66%] fade-up" />
+          <Shirt art="head" base="#1b3350" ink="#4df3ff" className="relative w-[66%]" />
         </div>
       </div>
     </section>

@@ -119,6 +119,9 @@ const GLYPHS: Record<string, ReactNode> = {
   ),
 };
 
+/** Chaves dos desenhos disponíveis (o painel usa para escolher o desenho de uma estampa). */
+export const GLYPH_KEYS = Object.keys(GLYPHS);
+
 /** Desenho da estampa dentro de um quadro 100x100. Usa a cor atual (currentColor). */
 export function StampGlyph({ id }: { id: string }) {
   return (

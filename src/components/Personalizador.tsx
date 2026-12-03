@@ -7,9 +7,8 @@ import { ShirtPreview } from "@/components/ShirtPreview";
 import { StampGlyph } from "@/components/StampGlyph";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { MAX_QTY_PER_LINE, POSITIONS, SHIRT_COLORS } from "@/data/customize";
-import { getStampById, stamps } from "@/data/stamps";
 import { formatBRL } from "@/lib/format";
-import type { Product, ShirtColor, Size, StampPosition } from "@/types";
+import type { Product, ShirtColor, Size, Stamp, StampPosition } from "@/types";
 
 function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -24,7 +23,7 @@ function Step({ n, title, hint, children }: { n: number; title: string; hint?: s
   );
 }
 
-export function Personalizador({ product, initialSize }: { product: Product; initialSize: Size | null }) {
+export function Personalizador({ product, stamps, initialSize }: { product: Product; stamps: Stamp[]; initialSize: Size | null }) {
   const { addItem } = useCart();
   const sizeRef = useRef<HTMLDivElement>(null);
 
@@ -39,7 +38,7 @@ export function Personalizador({ product, initialSize }: { product: Product; ini
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
 
-  const stamp = getStampById(stampId);
+  const stamp = stamps.find((s) => s.id === stampId);
   const variant = product.variants.find((v) => v.size === size);
   const maxQty = variant ? Math.min(variant.stock, MAX_QTY_PER_LINE) : MAX_QTY_PER_LINE;
   const total = product.price * qty;
@@ -103,7 +102,7 @@ export function Personalizador({ product, initialSize }: { product: Product; ini
         {/* Prévia: fica visível enquanto a pessoa escolhe as opções */}
         <div className="sticky top-16 z-30 -mx-5 bg-bg px-5 pb-3 pt-2 sm:-mx-6 sm:px-6 lg:top-24 lg:z-auto lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <div className="hud grid place-items-center bg-[radial-gradient(circle_at_50%_40%,rgba(138,77,255,0.38),transparent_70%)] p-2 lg:p-6">
-            <ShirtPreview color={shirtColor} stampId={stampId} view={view} className="h-[22vh] w-auto lg:h-auto lg:w-[78%] lg:max-w-sm" />
+            <ShirtPreview color={shirtColor} stamp={stamp ?? null} view={view} className="h-[22vh] w-auto lg:h-auto lg:w-[78%] lg:max-w-sm" />
           </div>
           <div className="mt-3 flex items-center justify-between gap-3 lg:mt-4 lg:flex-wrap">
             <p className="min-w-0 truncate text-lg text-muted" aria-live="polite">
@@ -145,7 +144,7 @@ export function Personalizador({ product, initialSize }: { product: Product; ini
               {stamps.map((s) => (
                 <button key={s.id} type="button" className="tile" aria-pressed={s.id === stampId} onClick={() => change(setStampId)(s.id)}>
                   <svg viewBox="0 0 100 100" className="w-12" aria-hidden="true" style={{ color: s.ink }}>
-                    <StampGlyph id={s.id} />
+                    <StampGlyph id={s.glyph} />
                   </svg>
                   {s.name}
                 </button>

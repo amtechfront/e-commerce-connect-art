@@ -1,5 +1,3 @@
-import { getProductBySlug } from "@/data/products";
-import { getStampById } from "@/data/stamps";
 import type { ShirtColor, Size, StampPosition } from "@/types";
 
 export const SHIRT_COLORS: Record<ShirtColor, { label: string; hex: string; light: boolean }> = {
@@ -14,6 +12,7 @@ export const POSITIONS: Record<StampPosition, string> = {
   costas: "Costas",
 };
 
+export const SIZES: Size[] = ["P", "M", "G", "GG"];
 export const MAX_QTY_PER_LINE = 10;
 
 interface CustomParts {
@@ -28,22 +27,10 @@ export function customVariantId(p: CustomParts): string {
   return ["custom", p.slug, p.stampId, p.shirtColor, p.position, p.size].join(":");
 }
 
-// Lê e valida o identificador de uma camiseta personalizada.
-// Preço, nome e estoque saem sempre do catálogo, no servidor.
-export function parseCustomId(id: string) {
+// Só lê e confere o formato. Quem confere se a estampa e o modelo existem é o servidor (catalog.ts).
+export function parseCustomParts(id: string): CustomParts | undefined {
   const [tag, slug, stampId, color, position, size, ...rest] = id.split(":");
-  if (tag !== "custom" || rest.length > 0) return undefined;
-  const product = getProductBySlug(slug);
-  const stamp = getStampById(stampId);
-  if (!product || !stamp) return undefined;
-  if (!(color in SHIRT_COLORS) || !(position in POSITIONS)) return undefined;
-  const variant = product.variants.find((v) => v.size === size);
-  if (!variant) return undefined;
-  return {
-    product,
-    variant,
-    stamp,
-    shirtColor: color as ShirtColor,
-    position: position as StampPosition,
-  };
+  if (tag !== "custom" || rest.length > 0 || !slug || !stampId) return undefined;
+  if (!(color in SHIRT_COLORS) || !(position in POSITIONS) || !SIZES.includes(size as Size)) return undefined;
+  return { slug, stampId, shirtColor: color as ShirtColor, position: position as StampPosition, size: size as Size };
 }

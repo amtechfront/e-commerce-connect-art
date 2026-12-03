@@ -1,102 +1,44 @@
 import { NextResponse } from "next/server";
 import { client, Preference } from "@/lib/mercadopago";
-import { findVariant } from "@/data/products";
-import { MAX_QTY_PER_LINE, parseCustomId } from "@/data/customize";
-
-interface Resolved {
-  id: string;
-  title: string;
-  quantity: number;
-  unit_price: number;
-  stockKey: string;
-  stock: string | number;
-}
+import { createOrder, resolveLines, setOrderStatus } from "@/lib/orders";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => null);
-    const incoming: unknown[] = Array.isArray(body?.items) ? body.items : [];
+    const resolved = await resolveLines(body?.items);
+    if (!resolved.ok) return NextResponse.json({ error: resolved.error }, { status: resolved.status });
 
-    if (incoming.length === 0 || incoming.length > 20) {
-      return NextResponse.json({ error: "Itens inválidos" }, { status: 400 });
-    }
-
-    // Só aceitamos identificador e quantidade. Preço, nome e estoque vêm sempre do catálogo do servidor.
-    const wanted = new Map<string, number>();
-    for (const raw of incoming) {
-      const { variantId, quantity } = (raw ?? {}) as { variantId?: unknown; quantity?: unknown };
-      const qty = Number(quantity);
-      if (typeof variantId !== "string" || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY_PER_LINE) {
-        return NextResponse.json({ error: "Itens inválidos" }, { status: 400 });
-      }
-      wanted.set(variantId, (wanted.get(variantId) ?? 0) + qty);
-    }
-
-    const resolved: Resolved[] = [];
-    for (const [variantId, quantity] of wanted) {
-      if (variantId.startsWith("custom:")) {
-        const custom = parseCustomId(variantId);
-        if (!custom || !custom.product.available) {
-          return NextResponse.json({ error: "Camiseta personalizada inválida ou indisponível" }, { status: 400 });
-        }
-        const { product, variant, stamp, shirtColor, position } = custom;
-        resolved.push({
-          id: variantId,
-          title: `${product.name} (${variant.size}) - ${stamp.name}, camiseta ${shirtColor}, ${position}`,
-          quantity,
-          unit_price: product.price,
-          stockKey: `${product.id}:${variant.size}`,
-          stock: variant.stock,
-        });
-        continue;
-      }
-
-      const found = findVariant(variantId);
-      if (!found || !found.product.available) {
-        return NextResponse.json({ error: "Produto indisponível" }, { status: 400 });
-      }
-      resolved.push({
-        id: variantId,
-        title: `${found.product.name} (${found.variant.size})`,
-        quantity,
-        unit_price: found.product.price,
-        stockKey: `${found.product.id}:${found.variant.size}`,
-        stock: found.variant.stock,
-      });
-    }
-
-    // O estoque vale por modelo e tamanho, somando todas as estampas escolhidas.
-    const demand = new Map<string, number>();
-    for (const r of resolved) demand.set(r.stockKey, (demand.get(r.stockKey) ?? 0) + r.quantity);
-    for (const r of resolved) {
-      if ((demand.get(r.stockKey) ?? 0) > Number(r.stock)) {
-        return NextResponse.json({ error: `${r.title.split(" - ")[0]} não tem estoque suficiente` }, { status: 409 });
-      }
-    }
-
-    const items = resolved.map((r) => ({
-      id: r.id,
-      title: r.title,
-      quantity: r.quantity,
-      unit_price: r.unit_price,
-      currency_id: "BRL",
-    }));
+    // O pedido é gravado antes de ir para o pagamento. Assim o webhook sabe qual pedido atualizar.
+    const order = await createOrder("site", resolved.lines, resolved.totalCents);
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || new URL(req.url).origin;
-    const preference = new Preference(client);
-    const result = await preference.create({
-      body: {
-        items,
-        back_urls: {
-          success: `${baseUrl}/confirmacao`,
-          failure: `${baseUrl}/carrinho`,
-          pending: `${baseUrl}/confirmacao`,
+    try {
+      const preference = new Preference(client);
+      const result = await preference.create({
+        body: {
+          items: resolved.lines.map((l) => ({
+            id: l.key,
+            title: `${l.productName} (${l.size})${l.details ? ` - ${l.details}` : ""}`,
+            quantity: l.quantity,
+            unit_price: l.unitCents / 100,
+            currency_id: "BRL",
+          })),
+          external_reference: order.id,
+          back_urls: {
+            success: `${baseUrl}/confirmacao?pedido=${order.id}`,
+            failure: `${baseUrl}/carrinho`,
+            pending: `${baseUrl}/confirmacao?pedido=${order.id}`,
+          },
+          auto_return: "approved",
+          // O Mercado Pago só consegue avisar o webhook se o endereço for público (https).
+          ...(baseUrl.startsWith("https://") ? { notification_url: `${baseUrl}/api/webhook` } : {}),
         },
-        auto_return: "approved",
-      },
-    });
-
-    return NextResponse.json({ init_point: result.init_point });
+      });
+      return NextResponse.json({ init_point: result.init_point, orderId: order.id });
+    } catch (err) {
+      await setOrderStatus(order.id, "cancelado");
+      throw err;
+    }
   } catch (err) {
     console.error("Erro ao criar pagamento Mercado Pago:", err);
     return NextResponse.json({ error: "Erro ao criar pagamento" }, { status: 500 });

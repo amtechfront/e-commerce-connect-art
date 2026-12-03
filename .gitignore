@@ -46,3 +46,6 @@ pretty-woman-wearing-tshirt.jpg
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# banco de dados local
+/data

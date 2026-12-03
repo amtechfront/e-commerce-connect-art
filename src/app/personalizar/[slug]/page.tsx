@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getProductBySlug } from "@/data/products";
+import { getProductBySlug, getStamps } from "@/lib/catalog";
 import { Personalizador } from "@/components/Personalizador";
 import type { Size } from "@/types";
 
@@ -14,12 +14,13 @@ export default async function PersonalizarPage({
 }) {
   const { slug } = await params;
   const { size } = await searchParams;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
+  const stamps = await getStamps();
 
   // Se vier um tamanho na URL (links antigos), já deixa selecionado, desde que tenha estoque.
   const initialSize =
     SIZES.find((s) => s === size && product.variants.some((v) => v.size === s && v.stock > 0)) ?? null;
 
-  return <Personalizador product={product} initialSize={initialSize} />;
+  return <Personalizador product={product} stamps={stamps} initialSize={initialSize} />;
 }

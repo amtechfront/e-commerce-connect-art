@@ -7,7 +7,10 @@ export type ShirtColor = "preta" | "branca" | "cinza" | "off-white";
 export interface Stamp {
   id: string;
   name: string;
+  /** Chave do desenho em StampGlyph */
+  glyph: string;
   image: string;
+  active: boolean;
   /** Cor da tinta em camiseta escura */
   ink: string;
   /** Cor da tinta em camiseta clara (mais fechada, para dar contraste) */

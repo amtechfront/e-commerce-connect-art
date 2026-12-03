@@ -1,0 +1,89 @@
+import "server-only";
+import { getDb } from "@/lib/db";
+import { parseCustomParts } from "@/data/customize";
+import type { ArtKey, Product, Size, Stamp, Variant } from "@/types";
+
+type Row = Record<string, unknown>;
+
+function toVariant(r: Row): Variant {
+  return { id: String(r.id), size: r.size as Size, color: String(r.color), stock: Number(r.stock) };
+}
+
+function toProduct(r: Row, variants: Variant[]): Product {
+  return {
+    id: String(r.id),
+    slug: String(r.slug),
+    name: String(r.name),
+    description: String(r.description),
+    price: Number(r.price_cents) / 100,
+    image: String(r.image),
+    art: r.art as ArtKey,
+    shirt: String(r.shirt),
+    ink: String(r.ink),
+    available: Number(r.available) === 1,
+    variants,
+  };
+}
+
+function toStamp(r: Row): Stamp {
+  return {
+    id: String(r.id),
+    name: String(r.name),
+    glyph: String(r.glyph),
+    image: String(r.image),
+    ink: String(r.ink),
+    inkLight: String(r.ink_light),
+    active: Number(r.active) === 1,
+  };
+}
+
+const SIZE_ORDER: Record<string, number> = { P: 0, M: 1, G: 2, GG: 3 };
+
+export async function getProducts(): Promise<Product[]> {
+  const db = await getDb();
+  const [p, v] = await Promise.all([
+    db.execute("SELECT * FROM products ORDER BY position, name"),
+    db.execute("SELECT * FROM variants"),
+  ]);
+  const byProduct = new Map<string, Variant[]>();
+  for (const row of v.rows) {
+    const key = String(row.product_id);
+    byProduct.set(key, [...(byProduct.get(key) ?? []), toVariant(row)]);
+  }
+  return p.rows.map((r) =>
+    toProduct(r, (byProduct.get(String(r.id)) ?? []).sort((a, b) => SIZE_ORDER[a.size] - SIZE_ORDER[b.size]))
+  );
+}
+
+export async function getProductBySlug(slug: string): Promise<Product | undefined> {
+  return (await getProducts()).find((p) => p.slug === slug);
+}
+
+export async function getStamps(includeInactive = false): Promise<Stamp[]> {
+  const db = await getDb();
+  const { rows } = await db.execute(
+    includeInactive ? "SELECT * FROM stamps ORDER BY position, name" : "SELECT * FROM stamps WHERE active = 1 ORDER BY position, name"
+  );
+  return rows.map(toStamp);
+}
+
+export async function findVariant(variantId: string) {
+  const products = await getProducts();
+  for (const product of products) {
+    const variant = product.variants.find((v) => v.id === variantId);
+    if (variant) return { product, variant };
+  }
+  return undefined;
+}
+
+// Resolve o identificador de uma camiseta personalizada usando o catálogo do banco.
+export async function resolveCustomId(id: string) {
+  const parts = parseCustomParts(id);
+  if (!parts) return undefined;
+  const [products, stamps] = await Promise.all([getProducts(), getStamps()]);
+  const product = products.find((p) => p.slug === parts.slug);
+  const stamp = stamps.find((s) => s.id === parts.stampId);
+  const variant = product?.variants.find((v) => v.size === parts.size);
+  if (!product || !stamp || !variant) return undefined;
+  return { product, variant, stamp, shirtColor: parts.shirtColor, position: parts.position };
+}

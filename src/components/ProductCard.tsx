@@ -3,10 +3,10 @@ import type { Product } from "@/types";
 import { Shirt } from "@/components/Shirt";
 import { formatBRL } from "@/lib/format";
 
-export function ProductCard({ product, className, style }: { product: Product; className?: string; style?: React.CSSProperties }) {
+export function ProductCard({ product }: { product: Product }) {
   const inStock = product.variants.filter((v) => v.stock > 0).map((v) => v.size);
   return (
-    <Link href={`/produto/${product.slug}`} className={`hud group flex flex-col p-4 ${className ?? ''}`} style={style}>
+    <Link href={`/produto/${product.slug}`} className="hud group flex flex-col p-4">
       {/* TODO: trocar o desenho por next/image quando houver foto real em public/products/ */}
       <div className="grid aspect-square place-items-center rounded bg-[radial-gradient(circle_at_50%_40%,rgba(138,77,255,0.32),transparent_70%)]">
         <Shirt art={product.art} base={product.shirt} ink={product.ink} className="w-[78%] transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-2" />

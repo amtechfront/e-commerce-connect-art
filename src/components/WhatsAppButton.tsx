@@ -1,16 +1,15 @@
 "use client";
 
+import { whatsappUrl } from "@/lib/whatsapp";
+
 interface WhatsAppButtonProps {
   message: string;
   label?: string;
   className?: string;
 }
 
-// TROQUE pelo número real (formato internacional com DDI, sem +)
-const WHATSAPP_PHONE = "5511999999999";
-
 export function WhatsAppButton({ message, label = "Comprar pelo WhatsApp", className = "" }: WhatsAppButtonProps) {
-  const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+  const url = whatsappUrl(message);
   return (
     <a
       href={url}

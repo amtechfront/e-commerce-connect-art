@@ -1,6 +1,9 @@
 import type { Product } from "@/types";
 
-export const products: Product[] = [
+// Dados iniciais da loja. Só são usados para preencher o banco na primeira vez.
+// Depois disso, preços, estoque e estampas se mudam pelo painel (/admin).
+
+export const seedProducts: Product[] = [
   {
     id: "prod_001",
     slug: "nebulosa",
@@ -75,14 +78,17 @@ export const products: Product[] = [
   },
 ];
 
-export function getProductBySlug(slug: string): Product | undefined {
-  return products.find((p) => p.slug === slug);
-}
-
-export function findVariant(variantId: string) {
-  for (const product of products) {
-    const variant = product.variants.find((v) => v.id === variantId);
-    if (variant) return { product, variant };
-  }
-  return undefined;
-}
+export const seedStamps = [
+  { id: "nebulosa", name: "Nebulosa", ink: "#4df3ff", inkLight: "#0891b2" },
+  { id: "olho-cosmico", name: "Olho Cósmico", ink: "#b98cff", inkLight: "#6d28d9" },
+  { id: "onda-fractal", name: "Onda Fractal", ink: "#39ff88", inkLight: "#15803d" },
+  { id: "girassol-acido", name: "Girassol Ácido", ink: "#ff4de0", inkLight: "#be185d" },
+  { id: "mandala-orbital", name: "Mandala Orbital", ink: "#b98cff", inkLight: "#6d28d9" },
+  { id: "espiral-cromatica", name: "Espiral Cromática", ink: "#4df3ff", inkLight: "#0891b2" },
+  { id: "buraco-negro", name: "Buraco Negro", ink: "#ff4de0", inkLight: "#be185d" },
+  { id: "galaxia-espiral", name: "Galáxia Espiral", ink: "#b98cff", inkLight: "#6d28d9" },
+  { id: "portal-dimensional", name: "Portal Dimensional", ink: "#39ff88", inkLight: "#15803d" },
+  { id: "nebulosa-orion", name: "Nebulosa de Órion", ink: "#4df3ff", inkLight: "#0891b2" },
+  { id: "singularidade", name: "Singularidade", ink: "#ff4de0", inkLight: "#be185d" },
+  { id: "warp-speed", name: "Warp Speed", ink: "#39ff88", inkLight: "#15803d" },
+];
