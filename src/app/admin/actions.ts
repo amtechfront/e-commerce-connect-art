@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { adminEnabled, endSession, passwordMatches, requireAdmin, startSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { recordFailedAttempt } from "@/lib/ip-ban";
 import { isOrderStatus } from "@/lib/order-labels";
 import { setOrderStatus } from "@/lib/orders";
 import { GLYPH_KEYS } from "@/components/StampGlyph";
@@ -18,6 +19,8 @@ export async function loginAction(formData: FormData) {
   }
   if (!adminEnabled()) redirect("/admin/login?erro=desativado");
   if (!passwordMatches(String(formData.get("senha") ?? ""))) {
+    const ip = getClientIp(headersList);
+    await recordFailedAttempt(ip, "admin_login_failed");
     await new Promise((r) => setTimeout(r, 600)); // atrapalha quem tenta adivinhar a senha
     redirect("/admin/login?erro=senha");
   }

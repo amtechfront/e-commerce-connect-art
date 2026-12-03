@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { incidentViewerEnabled, startIncidentSession, endIncidentSession } from "@/lib/security-log";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { recordFailedAttempt } from "@/lib/ip-ban";
 import { scryptSync, timingSafeEqual } from "node:crypto";
 
 export async function incidentAction(formData: FormData) {
@@ -15,14 +16,17 @@ export async function incidentAction(formData: FormData) {
 
   if (!incidentViewerEnabled()) redirect("/admin/incidentes/login?erro=desativado");
 
+  const ip = getClientIp(headersList);
   const senha = String(formData.get("senha") ?? "");
   const stored = process.env.INCIDENT_PASSWORD_HASH;
   if (!stored) {
+    await recordFailedAttempt(ip, "incident_login_failed_no_hash");
     redirect("/admin/incidentes/login?erro=senha");
   }
 
   const parts = stored.split(":");
   if (parts.length !== 3 || parts[0] !== "scrypt") {
+    await recordFailedAttempt(ip, "incident_login_failed_bad_hash");
     redirect("/admin/incidentes/login?erro=senha");
   }
 
@@ -31,6 +35,7 @@ export async function incidentAction(formData: FormData) {
   const derived = scryptSync(senha, salt, expected.length);
 
   if (derived.length !== expected.length || !timingSafeEqual(derived, expected)) {
+    await recordFailedAttempt(ip, "incident_login_failed");
     await new Promise((r) => setTimeout(r, 600));
     redirect("/admin/incidentes/login?erro=senha");
   }

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createClient, type Client, type InStatement } from "@libsql/client";
 import { seedProducts, seedStamps } from "@/data/seed";
+import { runMigrations } from "@/lib/migrations";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS products (
@@ -77,6 +78,8 @@ async function init(): Promise<Client> {
   const db = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
   await db.execute("PRAGMA foreign_keys = ON");
   await db.batch(SCHEMA, "write");
+
+  await runMigrations();
 
   const { rows } = await db.execute("SELECT COUNT(*) AS n FROM products");
   if (Number(rows[0].n) === 0) await seed(db);

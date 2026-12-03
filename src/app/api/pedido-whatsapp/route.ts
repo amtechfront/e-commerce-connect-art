@@ -43,6 +43,9 @@ export async function POST(req: Request) {
     if (!resolved.ok) return NextResponse.json({ error: resolved.error }, { status: resolved.status });
 
     const order = await createOrder("whatsapp", resolved.lines, resolved.totalCents);
+    if ("error" in order) {
+      return NextResponse.json({ error: order.error }, { status: 409 });
+    }
     return NextResponse.json({
       orderId: order.id,
       message: orderMessage(order.id, resolved.lines, resolved.totalCents),

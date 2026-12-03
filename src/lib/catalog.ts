@@ -76,6 +76,48 @@ export async function findVariant(variantId: string) {
   return undefined;
 }
 
+/**
+ * Busca direta de variante por ID no banco (sem carregar todos os produtos).
+ * Usado para evitar varredura O(n) em rotas sensíveis a performance (checkout/webhook).
+ */
+export async function findVariantById(variantId: string) {
+  const db = await getDb();
+  const { rows } = await db.execute({
+    sql: `
+      SELECT v.id, v.size, v.color, v.stock, v.product_id,
+             p.id AS product_id_denorm, p.slug, p.name, p.description, p.price_cents,
+             p.art, p.shirt, p.ink, p.image, p.available, p.position
+      FROM variants v
+      JOIN products p ON p.id = v.product_id
+      WHERE v.id = ?
+    `,
+    args: [variantId],
+  });
+  const row = rows[0];
+  if (!row) return undefined;
+  return {
+    product: {
+      id: String(row.product_id_denorm ?? row.product_id),
+      slug: String(row.slug),
+      name: String(row.name),
+      description: String(row.description),
+      price: Number(row.price_cents) / 100,
+      image: String(row.image),
+      art: row.art as import("@/types").ArtKey,
+      shirt: String(row.shirt),
+      ink: String(row.ink),
+      available: Number(row.available) === 1,
+      variants: [],
+    },
+    variant: {
+      id: String(row.id),
+      size: String(row.size) as import("@/types").Size,
+      color: String(row.color),
+      stock: Number(row.stock),
+    },
+  };
+}
+
 // Resolve o identificador de uma camiseta personalizada usando o catálogo do banco.
 export async function resolveCustomId(id: string) {
   const parts = parseCustomParts(id);

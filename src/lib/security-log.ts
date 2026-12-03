@@ -18,6 +18,14 @@ const EVENTS_FILE = "data/security-incidents.json";
 const INCIDENT_COOKIE = "__Host-incident_session";
 const INCIDENT_MS = 24 * 60 * 60 * 1000; // 24h
 
+function sanitize(value: unknown): string {
+  if (value === undefined || value === null) return "";
+  const s = String(value);
+  return s.replace(/[\r\n\t]/g, " ").slice(0, 500);
+}
+
+export { sanitize };
+
 function ensureDataDir(): void {
   const fs = require("node:fs");
   const path = require("node:path");
@@ -39,7 +47,15 @@ export async function logSecurityEvent(event: SecurityEvent): Promise<void> {
   const entry = {
     id: randomBytes(8).toString("hex"),
     timestamp: new Date().toISOString(),
-    ...event,
+    eventType: sanitize(event.eventType),
+    path: sanitize(event.path),
+    description: sanitize(event.description),
+    severity: event.severity,
+    metadata: event.metadata
+      ? Object.fromEntries(
+          Object.entries(event.metadata).map(([k, v]) => [sanitize(k), sanitize(v)])
+        )
+      : {},
   };
 
   try {

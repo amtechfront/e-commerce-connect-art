@@ -108,6 +108,20 @@ export async function createOrder(channel: Channel, lines: OrderLine[], totalCen
     const id = newCode();
     const tx = await db.transaction("write");
     try {
+      // VALIDAÇÃO DE ESTOQUE DENTRO DA TRANSAÇÃO (previne race condition)
+      for (const l of lines) {
+        const stockCheck = await tx.execute({
+          sql: "SELECT stock FROM variants WHERE id = ?",
+          args: [l.variantId],
+        });
+        const row = stockCheck.rows[0];
+        const available = row ? Number(row.stock) : 0;
+        if (available < l.quantity) {
+          await tx.rollback();
+          return { error: `Estoque insuficiente para ${l.productName} (tam. ${l.size})` };
+        }
+      }
+
       await tx.execute({
         sql: "INSERT INTO orders (id, channel, status, total_cents, created_at) VALUES (?, ?, ?, ?, ?)",
         args: [id, channel, status, totalCents, now],

@@ -12,7 +12,19 @@ const store = new Map<string, RateLimitEntry>();
 const WINDOW_MS = 60 * 1000; // 1 minuto
 const MAX_REQUESTS = 10; // por IP por minuto
 
+/**
+ * Identifica o cliente de forma confiável.
+ *
+ * Em produção atrás de proxy (Vercel, Cloudflare, etc.) priorizamos o cabeçalho
+ * do próprio proxy, nunca o x-forwarded-for enviável pelo cliente.
+ * Em desenvolvimento local fallback para x-real-ip / x-forwarded-for.
+ */
 function getIdentifier(reqHeaders: Headers): string {
+  const vercelIp = reqHeaders.get("x-vercel-ip");
+  const cfIp = reqHeaders.get("cf-connecting-ip");
+  if (vercelIp) return vercelIp.trim();
+  if (cfIp) return cfIp.trim();
+
   const forwarded = reqHeaders.get("x-forwarded-for");
   const real = reqHeaders.get("x-real-ip");
   const ip = forwarded?.split(",")[0]?.trim() || real || "unknown";

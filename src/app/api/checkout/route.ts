@@ -44,6 +44,9 @@ export async function POST(req: Request) {
 
     // O pedido é gravado antes de ir para o pagamento. Assim o webhook sabe qual pedido atualizar.
     const order = await createOrder("site", resolved.lines, resolved.totalCents);
+    if ("error" in order) {
+      return NextResponse.json({ error: order.error }, { status: 409 });
+    }
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || new URL(req.url).origin;
     try {
