@@ -49,3 +49,6 @@ next-env.d.ts
 
 # banco de dados local
 /data
+
+# scripts locais (geradores de hash, segredos - não versionar)
+/scripts/
