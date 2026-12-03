@@ -144,7 +144,9 @@ Vá em **Settings → Secrets and variables → Actions** e adicione:
 | `VERCEL_ORG_ID` | ID da organização na Vercel |
 | `VERCEL_PROJECT_ID` | ID do projeto na Vercel |
 
-Se as secrets não estiverem definidas, o pipeline roda tudo exceto o deploy.
+A action usada é a oficial [`vercel/action@v20`](https://github.com/vercel/action).
+
+Se as secrets não estiverem definidas, o pipeline roda tudo (lint, testes, build, segurança) mas **não faz o deploy**.
 
 ---
 
